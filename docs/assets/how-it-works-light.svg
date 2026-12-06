@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 240" width="880" height="240" fill="none">
+  <defs>
+    <marker id="arrow-light" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M1 1L9 5L1 9z" fill="#64748B"/>
+    </marker>
+    <marker id="arrow-loop-light" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M1 1L9 5L1 9z" fill="#D97706"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="878" height="238" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+
+  <text x="22" y="30" fill="#0F172A" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="700">Unit Port Pipeline</text>
+  <text x="150" y="30" fill="#64748B" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12">One unit at a time · WASM or C-ABI · reversible anytime</text>
+
+  <rect x="742" y="14" width="117" height="22" rx="11" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1"/>
+  <text x="800" y="29" text-anchor="middle" fill="#92400E" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">zig-anything go</text>
+
+  <!-- Step 1: analyze -->
+  <rect x="22" y="50" width="122" height="110" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+  <rect x="32" y="60" width="24" height="18" rx="5" fill="#E2E8F0"/>
+  <text x="44" y="73" text-anchor="middle" fill="#475569" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700">01</text>
+  <text x="64" y="73" fill="#0F172A" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" font-weight="700">analyze</text>
+  <text x="32" y="96" fill="#475569" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11">Ranked units,</text>
+  <text x="32" y="111" fill="#475569" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11">36 language risks,</text>
+  <text x="32" y="126" fill="#475569" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11">call graph</text>
+  <rect x="32" y="136" width="66" height="16" rx="4" fill="#EFF6FF"/>
+  <text x="65" y="147" text-anchor="middle" fill="#1D4ED8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="600">0 tokens</text>
+
+  <line x1="144" y1="105" x2="163" y2="105" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrow-light)"/>
+
+  <!-- Step 2: bridge -->
+  <rect x="165" y="50" width="122" height="110" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+  <rect x="175" y="60" width="24" height="18" rx="5" fill="#E2E8F0"/>
+  <text x="187" y="73" text-anchor="middle" fill="#475569" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700">02</text>
+  <text x="207" y="73" fill="#0F172A" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" font-weight="700">bridge</text>
+  <text x="175" y="96" fill="#475569" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11">zig/&lt;unit&gt;-zig</text>
+  <text x="175" y="111" fill="#475569" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11">ffi.zig + host glue</text>
+  <text x="175" y="126" fill="#475569" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11">wasm or dll/so</text>
+  <rect x="175" y="136" width="84" height="16" rx="4" fill="#F1F5F9"/>
+  <text x="217" y="147" text-anchor="middle" fill="#334155" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="600">wasm / c-abi</text>
+
+  <line x1="287" y1="105" x2="306" y2="105" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrow-light)"/>
+
+  <!-- Step 3: record -->
+  <rect x="308" y="50" width="122" height="110" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+  <rect x="318" y="60" width="24" height="18" rx="5" fill="#E2E8F0"/>
+  <text x="330" y="73" text-anchor="middle" fill="#475569" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700">03</text>
+  <text x="350" y="73" fill="#0F172A" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" font-weight="700">record</text>
+  <text x="318" y="96" fill="#475569" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11">Run original on</text>
+  <text x="318" y="111" fill="#475569" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11">traps, suites &amp; fuzz;</text>
+  <text x="318" y="126" fill="#475569" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11">hash origin</text>
+  <rect x="318" y="136" width="82" height="16" rx="4" fill="#F1F5F9"/>
+  <text x="359" y="147" text-anchor="middle" fill="#334155" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="600">cases.jsonl</text>
+
+  <line x1="430" y1="105" x2="449" y2="105" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrow-light)"/>
+
+  <!-- Step 4: agent -->
+  <rect x="451" y="50" width="122" height="110" rx="10" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.6"/>
+  <rect x="461" y="60" width="24" height="18" rx="5" fill="#FEF3C7"/>
+  <text x="473" y="73" text-anchor="middle" fill="#B45309" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700">04</text>
+  <text x="493" y="73" fill="#92400E" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" font-weight="700">agent</text>
+  <text x="461" y="96" fill="#78350F" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11">Writes idiomatic</text>
+  <text x="461" y="111" fill="#78350F" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11">Zig into only</text>
+  <text x="461" y="126" fill="#78350F" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11">src/port.zig</text>
+  <rect x="461" y="136" width="86" height="16" rx="4" fill="#FEF3C7"/>
+  <text x="504" y="147" text-anchor="middle" fill="#92400E" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="600">src/port.zig</text>
+
+  <line x1="573" y1="105" x2="592" y2="105" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrow-light)"/>
+
+  <!-- Step 5: gate -->
+  <rect x="594" y="50" width="122" height="110" rx="10" fill="#F0FDF4" stroke="#22C55E" stroke-width="1.6"/>
+  <rect x="604" y="60" width="24" height="18" rx="5" fill="#DCFCE7"/>
+  <text x="616" y="73" text-anchor="middle" fill="#15803D" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700">05</text>
+  <text x="636" y="73" fill="#14532D" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" font-weight="700">gate</text>
+  <text x="604" y="96" fill="#166534" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11">fmt, build, test,</text>
+  <text x="604" y="111" fill="#166534" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11">anti-cheat &amp; diff,</text>
+  <text x="604" y="126" fill="#166534" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11">held-out fuzz</text>
+  <rect x="604" y="136" width="84" height="16" rx="4" fill="#DCFCE7"/>
+  <text x="646" y="147" text-anchor="middle" fill="#15803D" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700">14/14 checks</text>
+
+  <line x1="716" y1="105" x2="735" y2="105" stroke="#16A34A" stroke-width="1.5" marker-end="url(#arrow-light)"/>
+
+  <!-- Step 6: enable -->
+  <rect x="737" y="50" width="122" height="110" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+  <rect x="747" y="60" width="24" height="18" rx="5" fill="#E2E8F0"/>
+  <text x="759" y="73" text-anchor="middle" fill="#475569" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700">06</text>
+  <text x="779" y="73" fill="#0F172A" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" font-weight="700">enable</text>
+  <text x="747" y="96" fill="#475569" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11">Switch callers to</text>
+  <text x="747" y="111" fill="#475569" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11">Zig or shadow;</text>
+  <text x="747" y="126" fill="#475569" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11">export PR card</text>
+  <rect x="747" y="136" width="96" height="16" rx="4" fill="#F1F5F9"/>
+  <text x="795" y="147" text-anchor="middle" fill="#334155" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="600">disable reverts</text>
+
+  <!-- Return loop on mismatch -->
+  <path d="M655 160 L655 190 L512 190 L512 162" stroke="#D97706" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow-loop-light)"/>
+  <rect x="524" y="180" width="118" height="20" rx="4" fill="#FFFBEB"/>
+  <text x="583" y="194" text-anchor="middle" fill="#B45309" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="600">mismatch -&gt; fix</text>
+
+  <!-- Footer bar -->
+  <text x="22" y="218" fill="#64748B" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11">Local only · Zero telemetry · Written completely in Zig 0.16.0</text>
+  <rect x="717" y="203" width="142" height="22" rx="6" fill="#16A34A"/>
+  <text x="788" y="218" text-anchor="middle" fill="#FFFFFF" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">14/14 PASS -&gt; ship</text>
+</svg>

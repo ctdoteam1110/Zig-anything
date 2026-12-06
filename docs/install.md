@@ -7,7 +7,7 @@
 ## Build from Source
 
 ```sh
-git clone <repo-url> zig-anything
+git clone https://github.com/ctdoteam1110/Zig-anything.git zig-anything
 cd zig-anything
 zig build -Doptimize=ReleaseFast
 ```

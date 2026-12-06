@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 240" width="880" height="240" fill="none">
+  <defs>
+    <marker id="arrow-app-light" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M1 1L9 5L1 9z" fill="#64748B"/>
+    </marker>
+    <linearGradient id="fallback-grad-light" x1="22" y1="0" x2="859" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F59E0B"/>
+      <stop offset="65%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#16A34A"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="1" y="1" width="878" height="238" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+
+  <text x="22" y="30" fill="#0F172A" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="700">Whole-App Migration</text>
+  <text x="166" y="30" fill="#64748B" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12">Zig front door owns entry point · app stays runnable at every commit</text>
+
+  <rect x="706" y="14" width="153" height="22" rx="11" fill="#DCFCE7" stroke="#22C55E" stroke-width="1"/>
+  <text x="782" y="29" text-anchor="middle" fill="#15803D" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">app replay: 100%</text>
+
+  <!-- Step 1: analyze whole-app -->
+  <rect x="22" y="50" width="122" height="110" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="32" y="71" fill="#0F172A" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700">analyze</text>
+  <text x="32" y="86" fill="#64748B" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">--whole-app</text>
+  <text x="32" y="106" fill="#475569" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11">Map modules,</text>
+  <text x="32" y="121" fill="#475569" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11">routes, flags, env</text>
+  <text x="32" y="136" fill="#475569" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11">and ADRs</text>
+
+  <line x1="144" y1="105" x2="163" y2="105" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrow-app-light)"/>
+
+  <!-- Step 2: app record -->
+  <rect x="165" y="50" width="122" height="110" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="175" y="71" fill="#0F172A" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700">app record</text>
+  <text x="175" y="86" fill="#64748B" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">CLI / --http</text>
+  <text x="175" y="106" fill="#475569" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11">Capture stdout,</text>
+  <text x="175" y="121" fill="#475569" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11">exit, status, files</text>
+  <text x="175" y="136" fill="#475569" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11">and effects</text>
+
+  <line x1="287" y1="105" x2="306" y2="105" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrow-app-light)"/>
+
+  <!-- Step 3: app front-door -->
+  <rect x="308" y="50" width="122" height="110" rx="10" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.5"/>
+  <text x="318" y="71" fill="#92400E" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700">front-door</text>
+  <text x="318" y="86" fill="#B45309" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">zig/app</text>
+  <text x="318" y="106" fill="#78350F" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11">Native Zig binary</text>
+  <text x="318" y="121" fill="#78350F" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11">dispatches ported</text>
+  <text x="318" y="136" fill="#78350F" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11">or falls back</text>
+
+  <line x1="430" y1="105" x2="449" y2="105" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrow-app-light)"/>
+
+  <!-- Step 4: app wire -->
+  <rect x="451" y="50" width="122" height="110" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="461" y="71" fill="#0F172A" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700">app wire</text>
+  <text x="461" y="86" fill="#64748B" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">1 unit at a time</text>
+  <text x="461" y="106" fill="#475569" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11">Gate each unit,</text>
+  <text x="461" y="121" fill="#475569" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11">wire into zig/app,</text>
+  <text x="461" y="136" fill="#475569" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11">re-run app replay</text>
+
+  <line x1="573" y1="105" x2="592" y2="105" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrow-app-light)"/>
+
+  <!-- Step 5: obligations -->
+  <rect x="594" y="50" width="122" height="110" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="604" y="71" fill="#0F172A" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700">obligations</text>
+  <text x="604" y="86" fill="#64748B" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">--check</text>
+  <text x="604" y="106" fill="#475569" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11">Verify exports,</text>
+  <text x="604" y="121" fill="#475569" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11">flags, routes &amp;</text>
+  <text x="604" y="136" fill="#475569" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11">waive/attest ADRs</text>
+
+  <line x1="716" y1="105" x2="735" y2="105" stroke="#16A34A" stroke-width="1.5" marker-end="url(#arrow-app-light)"/>
+
+  <!-- Step 6: app lift -->
+  <rect x="737" y="50" width="122" height="110" rx="10" fill="#F0FDF4" stroke="#22C55E" stroke-width="1.6"/>
+  <text x="747" y="71" fill="#14532D" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700">app lift</text>
+  <text x="747" y="86" fill="#15803D" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">0% fallback</text>
+  <text x="747" y="106" fill="#166534" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11">Delete legacy</text>
+  <text x="747" y="121" fill="#166534" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11">runtime; pure Zig</text>
+  <text x="747" y="136" fill="#166534" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11">binary remains</text>
+
+  <!-- Progress rail -->
+  <text x="22" y="188" fill="#475569" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="600">Fallback rate to original runtime</text>
+  <text x="859" y="188" text-anchor="end" fill="#15803D" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">100% -&gt; 40% -&gt; 0% (Pure Zig)</text>
+  <rect x="22" y="198" width="837" height="10" rx="5" fill="#E2E8F0"/>
+  <rect x="22" y="198" width="837" height="10" rx="5" fill="url(#fallback-grad-light)"/>
+  <circle cx="369" cy="203" r="5.5" fill="#FFFFFF" stroke="#F59E0B" stroke-width="2"/>
+  <circle cx="512" cy="203" r="5.5" fill="#FFFFFF" stroke="#0284C7" stroke-width="2"/>
+  <circle cx="798" cy="203" r="5.5" fill="#FFFFFF" stroke="#16A34A" stroke-width="2"/>
+</svg>
