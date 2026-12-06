@@ -1,0 +1,14 @@
+{
+  "name": "zig-anything",
+  "owner": {
+    "name": "zig-anything contributors"
+  },
+  "description": "zig-anything: migrate your app to Zig one piece at a time, and prove it still behaves the same.",
+  "plugins": [
+    {
+      "name": "zig-anything",
+      "source": "./plugin",
+      "description": "Migrate your app to Zig 0.16+, verified against recorded behavior at every step."
+    }
+  ]
+}

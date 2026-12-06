@@ -1,0 +1,45 @@
+{
+  "schema": "zig-anything/bridge@1",
+  "root": "../..",
+  "unit": "colorsys_demo.py",
+  "name": "colorsys_demo-zig",
+  "lang": "python",
+  "kind": "c-abi",
+  "allocator": "smp",
+  "end_state": "replace",
+  "files": [
+    "colorsys_demo.py"
+  ],
+  "orig_lines": 13,
+  "exports": [
+    {
+      "name": "clamp01",
+      "params": 1,
+      "param_types": [
+        "float"
+      ],
+      "return_type": "float",
+      "can_throw": true,
+      "prints_stdout": false
+    },
+    {
+      "name": "rgb_to_yiq_y",
+      "params": 3,
+      "param_types": [
+        "float",
+        "float",
+        "float"
+      ],
+      "return_type": "float",
+      "can_throw": true,
+      "prints_stdout": false
+    }
+  ],
+  "kept": [],
+  "batches": [],
+  "float_tolerance": 0,
+  "ignore_key_order": false,
+  "messages": false,
+  "pin_clock": false,
+  "legacy_recording": false
+}

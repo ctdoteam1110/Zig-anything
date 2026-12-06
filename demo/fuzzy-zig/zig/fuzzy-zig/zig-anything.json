@@ -1,0 +1,36 @@
+{
+  "schema": "zig-anything/bridge@1",
+  "root": "../..",
+  "unit": "fuzzy.ts",
+  "name": "fuzzy-zig",
+  "lang": "ts",
+  "kind": "wasm",
+  "allocator": "smp",
+  "end_state": "replace",
+  "files": [
+    "fuzzy.ts"
+  ],
+  "orig_lines": 21,
+  "exports": [
+    {
+      "name": "fuzzyScore",
+      "params": 2,
+      "param_types": [
+        "string",
+        "string"
+      ],
+      "return_type": "float",
+      "can_throw": false,
+      "prints_stdout": false
+    }
+  ],
+  "kept": [],
+  "batches": [
+    "fuzzyScore:text"
+  ],
+  "float_tolerance": 0,
+  "ignore_key_order": false,
+  "messages": false,
+  "pin_clock": false,
+  "legacy_recording": false
+}

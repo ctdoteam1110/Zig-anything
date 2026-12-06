@@ -1,0 +1,5 @@
+@import "tailwindcss";
+
+@theme {
+  --color-zig: #f7a41d;
+}

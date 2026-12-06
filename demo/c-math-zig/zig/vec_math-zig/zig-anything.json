@@ -1,0 +1,47 @@
+{
+  "schema": "zig-anything/bridge@1",
+  "root": "../..",
+  "unit": "vec_math.c",
+  "name": "vec_math-zig",
+  "lang": "c",
+  "kind": "c-abi",
+  "allocator": "smp",
+  "end_state": "replace",
+  "files": [
+    "vec_math.c"
+  ],
+  "orig_lines": 10,
+  "exports": [
+    {
+      "name": "clamp_double",
+      "params": 3,
+      "param_types": [
+        "float",
+        "float",
+        "float"
+      ],
+      "return_type": "float",
+      "can_throw": false,
+      "prints_stdout": false
+    },
+    {
+      "name": "lerp_double",
+      "params": 3,
+      "param_types": [
+        "float",
+        "float",
+        "float"
+      ],
+      "return_type": "float",
+      "can_throw": false,
+      "prints_stdout": false
+    }
+  ],
+  "kept": [],
+  "batches": [],
+  "float_tolerance": 0,
+  "ignore_key_order": false,
+  "messages": false,
+  "pin_clock": false,
+  "legacy_recording": false
+}

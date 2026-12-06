@@ -1,0 +1,11 @@
+{
+  "schema": "zig-anything/report@1",
+  "pkg_dir": "F:/CODE/New/zig-anything/demo/fuzzy-zig/zig/fuzzy-zig",
+  "report_md": "F:/CODE/New/zig-anything/demo/fuzzy-zig/zig/fuzzy-zig/report/REPORT.md",
+  "card_svg": "F:/CODE/New/zig-anything/demo/fuzzy-zig/zig/fuzzy-zig/report/card.svg",
+  "matched": 40,
+  "total": 40,
+  "speedup": 0.06124936181426019,
+  "gate_passed": true,
+  "comparison": "exact"
+}

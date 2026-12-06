@@ -1,0 +1,22 @@
+# Installing `zig-anything`
+
+## Prerequisites
+- **Zig 0.16.0+** (`zig version` must print `0.16.0` or newer)
+- Optional language runtimes for the units you port: Node.js 22+ (TypeScript/JavaScript), Python 3.10+ (Python and C recording), Go, Ruby, JDK, PHP, .NET, PowerShell, Swift.
+
+## Build from Source
+
+```sh
+git clone <repo-url> zig-anything
+cd zig-anything
+zig build -Doptimize=ReleaseFast
+```
+
+Binary output: `zig-out/bin/zig-anything` (`zig-out/bin/zig-anything.exe` on Windows).
+
+Add `zig-out/bin` to your `PATH`, then run:
+
+```sh
+zig-anything doctor
+zig-anything setup
+```

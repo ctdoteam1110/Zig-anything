@@ -1,0 +1,11 @@
+{
+  "name": "zig-anything",
+  "version": "0.1.0",
+  "description": "Port your app to Zig 0.16+ with your coding agent, one verified piece at a time: analyze, bridge (WASM/C-ABI), record, diff, bench, shadow, and gate.",
+  "author": {
+    "name": "zig-anything contributors",
+    "url": "https://github.com/ctdoteam1110/Zig-anything"
+  },
+  "license": "MIT",
+  "keywords": ["zig", "migration", "wasm", "c-abi", "mcp", "verification"]
+}

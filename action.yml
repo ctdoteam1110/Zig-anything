@@ -1,0 +1,32 @@
+name: "zig-anything gate"
+description: "Run zig-anything gate across Zig migration packages"
+inputs:
+  crates:
+    description: "Space-separated Zig package directories (e.g. zig/fuzzy-zig)"
+    required: true
+runs:
+  using: "composite"
+  steps:
+    - name: Setup Zig 0.16.0
+      uses: mlugg/setup-zig@v2
+      with:
+        version: 0.16.0
+    - name: Build zig-anything CLI
+      shell: bash
+      run: zig build -Doptimize=ReleaseFast
+    - name: Gate every package
+      shell: bash
+      env:
+        PKGS: ${{ inputs.crates }}
+      run: |
+        if [ -z "$(printf '%s' "$PKGS" | tr -d '[:space:]')" ]; then
+          echo "::error::crates input is empty"
+          exit 1
+        fi
+        status=0
+        for pkg in $PKGS; do
+          echo "::group::zig-anything gate $pkg"
+          ./zig-out/bin/zig-anything gate "$pkg" || status=1
+          echo "::endgroup::"
+        done
+        exit $status

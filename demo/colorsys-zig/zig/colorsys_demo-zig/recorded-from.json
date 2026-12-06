@@ -1,0 +1,14 @@
+{
+  "unit": "colorsys_demo.py",
+  "files": 1,
+  "fingerprint": "b2ddadba76142e28",
+  "loosened": {
+    "float_tolerance": 0,
+    "ignore_key_order": false,
+    "messages": false
+  },
+  "cases": 80,
+  "cases_hash": "150e52f3c87ae353",
+  "generated": 80,
+  "dropped": 0
+}

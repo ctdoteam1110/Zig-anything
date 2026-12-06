@@ -1,0 +1,10 @@
+{
+  "name": "zig-anything",
+  "plugins": [
+    {
+      "name": "zig-anything",
+      "source": "../../plugin",
+      "description": "Migrate your app to Zig 0.16+ one piece at a time with record/diff/gate verification."
+    }
+  ]
+}

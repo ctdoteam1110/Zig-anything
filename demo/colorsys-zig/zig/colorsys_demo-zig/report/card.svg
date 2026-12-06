@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="220" viewBox="0 0 680 220" role="img" aria-label="zig-anything report card for colorsys_demo-zig">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0d1117"/>
+      <stop offset="100%" stop-color="#161b22"/>
+    </linearGradient>
+  </defs>
+  <rect width="680" height="220" rx="14" fill="url(#bg)" stroke="#30363d" stroke-width="1.5"/>
+  <path d="M 30 34 L 54 34 L 38 56 L 56 56" stroke="#f7a41d" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="70" y="51" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" font-weight="700" fill="#f0f6fc">zig-anything · colorsys_demo-zig</text>
+  <rect x="545" y="28" width="108" height="28" rx="6" fill="#22c55e" fill-opacity="0.18" stroke="#22c55e"/>
+  <text x="599" y="47" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#22c55e">GATE PASS</text>
+  <text x="30" y="88" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" fill="#8b949e">Unit: colorsys_demo.py (python) · comparison: exact</text>
+  <rect x="30" y="110" width="195" height="80" rx="8" fill="#1f242c"/>
+  <text x="46" y="136" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#8b949e">Recorded Cases</text>
+  <text x="46" y="170" font-family="ui-monospace, monospace" font-size="24" font-weight="700" fill="#f0f6fc">80/80</text>
+  <rect x="242" y="110" width="195" height="80" rx="8" fill="#1f242c"/>
+  <text x="258" y="136" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#8b949e">Bench Speedup</text>
+  <text x="258" y="170" font-family="ui-monospace, monospace" font-size="24" font-weight="700" fill="#f7a41d">0.02x</text>
+  <rect x="454" y="110" width="198" height="80" rx="8" fill="#1f242c"/>
+  <text x="470" y="136" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#8b949e">Target Bridge</text>
+  <text x="470" y="170" font-family="ui-monospace, monospace" font-size="20" font-weight="700" fill="#79c0ff">Zig 0.16</text>
+</svg>
