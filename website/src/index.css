@@ -1,5 +1,110 @@
 @import "tailwindcss";
 
-@theme {
-  --color-zig: #f7a41d;
+:root {
+  color-scheme: dark;
+  --bg: #0a0c10;
+  --surface: #11151c;
+  --surface-2: #161c26;
+  --border: #252d3b;
+  --border-strong: #374357;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --accent: #f7a41d;
+  --accent-ink: #0a0c10;
+  --accent-tint: rgba(247, 164, 29, 0.12);
+  --ok: #4ade80;
+  --ok-tint: rgba(74, 222, 128, 0.12);
+  --fail: #f87171;
+  --fail-tint: rgba(248, 113, 113, 0.12);
+  --code-bg: #07090d;
+  --header-bg: rgba(10, 12, 16, 0.88);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f8f7f4;
+  --surface: #ffffff;
+  --surface-2: #efede8;
+  --border: #d9d6ce;
+  --border-strong: #b4afa4;
+  --text: #111318;
+  --muted: #4b5563;
+  --accent: #9a3412;
+  --accent-ink: #ffffff;
+  --accent-tint: rgba(154, 52, 18, 0.1);
+  --ok: #166534;
+  --ok-tint: rgba(22, 101, 52, 0.1);
+  --fail: #991b1b;
+  --fail-tint: rgba(153, 27, 27, 0.1);
+  --code-bg: #f1efe9;
+  --header-bg: rgba(248, 247, 244, 0.9);
+}
+
+html {
+  background-color: var(--bg);
+  color: var(--text);
+  scroll-behavior: smooth;
+  accent-color: var(--accent);
+  scrollbar-color: var(--border-strong) var(--bg);
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  caret-color: var(--accent);
+}
+
+code,
+pre,
+.font-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+}
+
+::selection {
+  background-color: var(--accent-tint);
+  color: var(--text);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 50;
+  padding: 0.75rem 1rem;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+  border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }
