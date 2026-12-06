@@ -177,9 +177,24 @@ pub fn formatUtcSeconds(gpa: std.mem.Allocator, secs: u64) ![]u8 {
     );
 }
 
+var process_environ: ?std.process.Environ = null;
+
+pub fn initProcessEnviron(env: std.process.Environ) void {
+    process_environ = env;
+}
+
 pub fn createInheritedEnv(gpa: std.mem.Allocator) !std.process.Environ.Map {
-    const global_env = std.process.Environ{ .block = .global };
-    return global_env.createMap(gpa);
+    if (process_environ) |env| {
+        return env.createMap(gpa);
+    }
+    if (builtin.is_test) {
+        return std.testing.environ.createMap(gpa);
+    }
+    if (builtin.os.tag == .windows) {
+        const global_env: std.process.Environ = .{ .block = .global };
+        return global_env.createMap(gpa);
+    }
+    return std.process.Environ.Map.init(gpa);
 }
 
 pub fn runProcess(

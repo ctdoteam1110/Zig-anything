@@ -60,6 +60,7 @@ fn nextArg(args: []const []const u8, i: *usize) ![]const u8 {
 }
 
 pub fn main(init: std.process.Init) !u8 {
+    za.fs_util.initProcessEnviron(init.minimal.environ);
     const arena = init.arena.allocator();
     const io = init.io;
     const argv = try init.minimal.args.toSlice(arena);
