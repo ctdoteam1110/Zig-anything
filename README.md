@@ -83,7 +83,7 @@ Optional Node/NPM CLI wrapper after building:
 npm link ./npm/zig-anything
 ```
 
-**Agents:** see [skills/zig-anything/SKILL.md](skills/zig-anything/SKILL.md) (or per-language guides under [skills/zig-anything/languages/](skills/zig-anything/languages/)) and [CLAUDE.md](CLAUDE.md) for MCP tool schemas and porting rules.
+**Agents:** see [skills/zig-anything/SKILL.md](skills/zig-anything/SKILL.md) (and per-language guides under [skills/zig-anything/languages/](skills/zig-anything/languages/)), [skills/zig-install/SKILL.md](skills/zig-install/SKILL.md) (cross-OS auto-install for Zig 0.16+), and [CLAUDE.md](CLAUDE.md) for MCP tool schemas and porting rules.
 
 ## Try it
 

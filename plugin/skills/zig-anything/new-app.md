@@ -1,22 +1,106 @@
-# A new app in Zig, spec first
+# Spec-First New Zig 0.16 App (`new` & `spec`)
 
-When there is no original codebase, approved cases under `spec/cases/` are the ground truth.
+Use this workflow when building a **new Zig 0.16+ CLI application from scratch** (no existing implementation to record). Approved fixtures under `spec/cases/` act as the ground-truth contract.
 
-## Workflow
+## 1. Scaffold the project
 
-1. **Scaffold**:
-   ```sh
-   zig-anything new <dir> [--name <bin>]
-   ```
-   Creates `build.zig`, `build.zig.zon`, `src/main.zig`, `spec/SPEC.md`, `spec/RULES.md`, `spec/cases/hello.toml`, `spec/cases/hello.stdout`.
-2. **Write `spec/SPEC.md`** with the user: inputs, outputs, error messages/exit codes, out of scope, and open questions (`- [ ] ...`).
-3. **Write cases & wait for user approval**:
-   Author `<name>.toml` (`bin.name`, `args`, `status.code`), `<name>.stdout`, `<name>.stderr`, `<name>.stdin`. Ask the user to run:
-   ```sh
-   zig-anything spec approve <dir>
-   ```
-4. **Implement `src/main.zig`** (Zig 0.16 `pub fn main(init: std.process.Init) !u8`) until `spec check` passes:
-   ```sh
-   zig-anything spec check <dir>
-   ```
-   `spec check` builds with `zig build`, runs `zig fmt --check src`, runs `zig build test`, verifies every approved case hash matches, verifies zero unchecked `- [ ]` questions, and checks every case output and exit code.
+```sh
+zig-anything new <dir> [--name <bin>]
+# MCP equivalent: tool `new` with {"dir": "<dir>", "name": "<bin>"}
+```
+
+Scaffolds a valid Zig 0.16.0 project (with valid `build.zig.zon` fingerprint probed automatically):
+- `<dir>/build.zig` & `<dir>/build.zig.zon`
+- `<dir>/src/main.zig` (Zig 0.16 `pub fn main(init: std.process.Init) !u8` entry point)
+- `<dir>/spec/SPEC.md` (inputs, outputs, errors, out of scope, `## Open questions` checklist)
+- `<dir>/spec/RULES.md` (persistent behavioral rules enforced across revisions)
+- `<dir>/spec/cases/zig-anything.app.json`
+- `<dir>/spec/cases/hello.toml` & `<dir>/spec/cases/hello.stdout`
+
+## 2. Nail down the spec and cases (`spec/SPEC.md` & `spec/cases/`)
+
+Work with the user until **every** requirement is crisp:
+- Replace placeholder sections in `spec/SPEC.md` (`## Inputs`, `## Outputs`, `## Errors`, `## Out of scope`).
+- Record any unresolved choice as `- [ ] <question>` under `## Open questions`, interview the user, and check off `- [x]` once settled (`spec check` refuses to mark `done: true` while any unchecked `- [ ]` item exists).
+- Author comprehensive test cases under `spec/cases/` covering normal flows, flags, stdin, bad inputs, and error exit codes:
+
+```toml
+# spec/cases/sum-ints.toml
+bin.name = "mycli"
+args = ["sum", "10", "20"]
+status.code = 0
+fs.sandbox = true
+```
+
+Paired fixture files in `spec/cases/` matching the stem (`sum-ints`):
+- `sum-ints.stdout` — exact expected stdout
+- `sum-ints.stderr` — optional exact expected stderr
+- `sum-ints.stdin` — optional stdin piped to the binary
+
+Check your `build.zig.zon` binary name matches `bin.name` in `.toml` and `spec/cases/zig-anything.app.json`.
+
+## 3. Lock approval with the user (Human Gate)
+
+**Do NOT approve your own spec silently.** Ask the user to review `spec/SPEC.md` and `spec/cases/*.toml`, then run:
+
+```sh
+zig-anything spec approve <dir>
+# Or approve specific cases only:
+zig-anything spec approve <dir> --case hello --case sum-ints
+```
+
+This writes `spec/approved.json` containing cryptographic hashes of each approved spec file and case fixture. Editing any approved case afterwards invalidates its hash until the user re-approves.
+
+## 4. Implement in Zig 0.16 (`src/main.zig`) until `spec check` passes
+
+Follow Zig 0.16.0 stdlib idioms (`init: std.process.Init`, explicit allocator, unmanaged collections, `std.Io`):
+
+```zig
+const std = @import("std");
+
+pub fn main(init: std.process.Init) !u8 {
+    const arena = init.arena.allocator();
+    const io = init.io;
+    const args = try init.minimal.args.toSlice(arena);
+
+    if (args.len < 2) {
+        try std.Io.File.stderr().writeStreamingAll(io, "usage: mycli <arg>\n");
+        return 2;
+    }
+
+    var out_buf: [256]u8 = undefined;
+    var fw = std.Io.File.stdout().writerStreaming(io, &out_buf);
+    try fw.interface.print("Hello, {s}!\n", .{args[1]});
+    try fw.interface.flush();
+    return 0;
+}
+
+test "logic smoke test" {
+    try std.testing.expectEqual(@as(i32, 30), 10 + 20);
+}
+```
+
+Watch Zig 0.16 I/O carefully:
+- Always call `try fw.interface.flush()` on buffered stdout/stderr writers before returning, or use `writeStreamingAll(io, bytes)`.
+- Add real unit tests in `src/main.zig` (not just `expect(true)`).
+- Keep `spec/RULES.md` updated whenever the user corrects an output format or edge-case behavior.
+
+Run the verification gate:
+
+```sh
+zig-anything spec check <dir>
+# Or debug one failing case quickly:
+zig-anything spec check <dir> --case sum-ints
+# JSON output (schema: zig-anything/spec-check@1):
+zig-anything spec check <dir> --json
+```
+
+`spec check` automatically checks all of:
+1. All `- [ ]` open questions in `spec/SPEC.md` are resolved (`open_questions == 0`).
+2. Every case hash matches `spec/approved.json`.
+3. `zig fmt --check src` passes.
+4. `zig build` builds the executable cleanly.
+5. `zig build test` passes.
+6. Every fixture in `spec/cases/` matches stdout, stderr, and `status.code`.
+
+Only report the app done when `spec check` exits `0` (`done: true`).
