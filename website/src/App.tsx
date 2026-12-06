@@ -82,7 +82,7 @@ export default function App() {
       <header className="border-b border-slate-800/80 bg-[#0d1117]/90 backdrop-blur sticky top-0 z-20">
         <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <img src="/logo.svg" alt="Zig Anything logo" className="w-8 h-8" />
+            <img src="./logo.svg" alt="Zig Anything logo" className="w-8 h-8" />
             <span className="font-mono font-bold text-lg tracking-tight">
               zig<span className="text-[#f7a41d]">-anything</span>
             </span>
@@ -92,6 +92,7 @@ export default function App() {
           </div>
           <nav className="hidden md:flex items-center gap-6 text-sm text-slate-300">
             <a href="#loop" className="hover:text-[#f7a41d]">The Loop</a>
+            <a href="#demos" className="hover:text-[#f7a41d]">Demos</a>
             <a href="#languages" className="hover:text-[#f7a41d]">Languages</a>
             <a href="#commands" className="hover:text-[#f7a41d]">Commands</a>
             <a href="#gate" className="hover:text-[#f7a41d]">14-Point Gate</a>
@@ -150,6 +151,50 @@ export default function App() {
               <div key={title} className="rounded-xl bg-[#0d1117] border border-slate-800 p-5 space-y-2">
                 <div className="font-mono font-semibold text-[#f7a41d]">{title}</div>
                 <p className="text-sm text-slate-400">{body}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Verified Demos & Selftest */}
+        <section id="demos" className="space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h2 className="text-2xl font-bold">Verified Demos &amp; Adversarial Selftest</h2>
+            <div className="flex flex-wrap gap-3 text-xs font-mono">
+              <a
+                href="https://github.com/ctdoteam1110/Zig-anything/blob/main/skills/zig-anything/SKILL.md"
+                target="_blank"
+                rel="noreferrer"
+                className="text-amber-300 hover:underline"
+              >
+                skills/zig-anything
+              </a>
+              <a
+                href="https://github.com/ctdoteam1110/Zig-anything/blob/main/skills/zig-install/SKILL.md"
+                target="_blank"
+                rel="noreferrer"
+                className="text-emerald-400 hover:underline"
+              >
+                skills/zig-install
+              </a>
+            </div>
+          </div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {[
+              ['demo/fuzzy-zig', 'TypeScript -> WASM32', '40/40 recorded + 50/50 held-out', '14/14 PASS'],
+              ['demo/colorsys-zig', 'Python -> DLL + ctypes', '80/80 recorded + 100/100 held-out', '14/14 PASS'],
+              ['demo/c-math-zig', 'C -> C-ABI (-ffp-contract=off)', '80/80 recorded + 100/100 held-out', '14/14 PASS'],
+              ['zig-anything selftest', 'TS / Python / C tamper suite', '13 planted bug classes · 0 unexpected', '38/38 PASS'],
+            ].map(([title, kind, cases, badge]) => (
+              <div key={title} className="rounded-xl bg-[#0d1117] border border-slate-800 p-5 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-sm font-semibold text-slate-100">{title}</span>
+                  <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 shrink-0">
+                    {badge}
+                  </span>
+                </div>
+                <div className="font-mono text-xs text-amber-300">{kind}</div>
+                <p className="text-xs text-slate-400">{cases}</p>
               </div>
             ))}
           </div>

@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://github.com/ctdoteam1110/Zig-anything">
+  <a href="https://ctdoteam1110.github.io/Zig-anything/">
     <img src="docs/assets/logo.svg" width="140" height="140" alt="Zig Anything logo">
   </a>
 </p>
@@ -36,7 +36,7 @@
 
 > **Pure Zig 0.16.0 rewrite** inspired by and compatible in workflow with [`erkamyaman/rust-anything`](https://github.com/erkamyaman/rust-anything) — targeting **Zig** (`build.zig`, `src/port.zig`, `wasm32-freestanding`, C-ABI shared libraries, and zero Cargo/Rust dependencies).
 >
-> Zig Anything has no magic translator inside. You or your coding agent write the Zig. Zig Anything records what the original code returns, throws, mutates, and prints, replays every recorded case against your port, and calls the unit done only when all 14 checks in `gate` pass. [How it works](docs/how-it-works.md) · [Demos](demo/README.md) · [Language Status](docs/STATUS.md)
+> Zig Anything has no magic translator inside. You or your coding agent write the Zig. Zig Anything records what the original code returns, throws, mutates, and prints, replays every recorded case against your port, and calls the unit done only when all 14 checks in `gate` pass. [Website](https://ctdoteam1110.github.io/Zig-anything/) · [How it works](docs/how-it-works.md) · [Demos](demo/README.md) · [Language Status](docs/STATUS.md)
 
 <p align="center">
   <picture>

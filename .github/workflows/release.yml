@@ -1,19 +1,27 @@
 name: Release
+
 on:
   push:
     tags: ["v*"]
 
+permissions:
+  contents: write
+
 jobs:
   build:
     strategy:
+      fail-fast: false
       matrix:
         include:
           - os: ubuntu-latest
             target: x86_64-linux-gnu
+            archive: tar.gz
           - os: macos-latest
             target: aarch64-macos
+            archive: tar.gz
           - os: windows-latest
             target: x86_64-windows-gnu
+            archive: zip
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -21,7 +29,36 @@ jobs:
         with:
           version: 0.16.0
       - run: zig build -Doptimize=ReleaseFast -Dtarget=${{ matrix.target }}
+      - name: Package tar.gz archive
+        if: matrix.archive == 'tar.gz'
+        shell: bash
+        run: |
+          mkdir -p dist
+          tar -C zig-out/bin -czf "dist/zig-anything-${{ matrix.target }}.tar.gz" .
+      - name: Package zip archive
+        if: matrix.archive == 'zip'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path dist -Force | Out-Null
+          Compress-Archive -Path zig-out/bin/* -DestinationPath "dist/zig-anything-${{ matrix.target }}.zip" -Force
       - uses: actions/upload-artifact@v4
         with:
           name: zig-anything-${{ matrix.target }}
-          path: zig-out/bin/
+          path: dist/
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+      - name: Generate SHA256SUMS and publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd release-assets
+          sha256sum zig-anything-* > SHA256SUMS.txt
+          gh release create "${{ github.ref_name }}" * --title "zig-anything ${{ github.ref_name }}" --generate-notes
