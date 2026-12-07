@@ -2310,6 +2310,20 @@ export default function App({ initialLocale, initialMessages }: AppProps) {
                     >
                       {messages.footer.githubRepo}
                     </a>
+                    <a
+                      href="https://github.com/ctdoteam1110/Zig-anything/blob/main/docs/zig-vs-rust.md"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-[var(--bp-chalk-dim)] hover:text-[var(--bp-amber)] underline underline-offset-4"
+                    >
+                      Zig vs Rust
+                    </a>
+                    <a
+                      href={assetUrl('llms.txt')}
+                      className="text-[var(--bp-chalk-dim)] hover:text-[var(--bp-amber)] underline underline-offset-4"
+                    >
+                      llms.txt
+                    </a>
                   </div>
                 </div>
 

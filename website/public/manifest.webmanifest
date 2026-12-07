@@ -1,0 +1,31 @@
+{
+  "name": "Zig Anything",
+  "short_name": "zig-anything",
+  "description": "Port TypeScript, Python, or C to pure Zig (0.16+) with your coding agent and prove the port behaves identically using a 14-point anti-cheat gate.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#09283b",
+  "theme_color": "#09283b",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

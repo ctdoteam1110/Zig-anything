@@ -9,14 +9,16 @@ export interface LocaleInfo {
   htmlLang: string;
   hrefLang: string;
   pathSegment: string;
+  ogLocale: string;
+  ogImage: string;
 }
 
 export const LOCALES: readonly LocaleInfo[] = [
-  { code: 'en', shortLabel: 'EN', nativeName: 'English', htmlLang: 'en', hrefLang: 'en', pathSegment: '' },
-  { code: 'vi', shortLabel: 'VI', nativeName: 'Tiếng Việt', htmlLang: 'vi', hrefLang: 'vi', pathSegment: 'vi' },
-  { code: 'ja', shortLabel: 'JA', nativeName: '日本語', htmlLang: 'ja', hrefLang: 'ja', pathSegment: 'ja' },
-  { code: 'ko', shortLabel: 'KO', nativeName: '한국어', htmlLang: 'ko', hrefLang: 'ko', pathSegment: 'ko' },
-  { code: 'zh', shortLabel: 'ZH', nativeName: '中文', htmlLang: 'zh-CN', hrefLang: 'zh-Hans', pathSegment: 'zh' },
+  { code: 'en', shortLabel: 'EN', nativeName: 'English', htmlLang: 'en', hrefLang: 'en', pathSegment: '', ogLocale: 'en_US', ogImage: 'og/og-en.png' },
+  { code: 'vi', shortLabel: 'VI', nativeName: 'Tiếng Việt', htmlLang: 'vi', hrefLang: 'vi', pathSegment: 'vi', ogLocale: 'vi_VN', ogImage: 'og/og-vi.png' },
+  { code: 'ja', shortLabel: 'JA', nativeName: '日本語', htmlLang: 'ja', hrefLang: 'ja', pathSegment: 'ja', ogLocale: 'ja_JP', ogImage: 'og/og-ja.png' },
+  { code: 'ko', shortLabel: 'KO', nativeName: '한국어', htmlLang: 'ko', hrefLang: 'ko', pathSegment: 'ko', ogLocale: 'ko_KR', ogImage: 'og/og-ko.png' },
+  { code: 'zh', shortLabel: 'ZH', nativeName: '中文', htmlLang: 'zh-CN', hrefLang: 'zh-Hans', pathSegment: 'zh', ogLocale: 'zh_CN', ogImage: 'og/og-zh.png' },
 ] as const;
 
 export interface Messages {

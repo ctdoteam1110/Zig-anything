@@ -1,4 +1,5 @@
 import { LOCALES, type Locale, type LocaleInfo, type Messages } from './types';
+import { LOCALE_SEO, SITE_BASE_URL } from './meta';
 import { en } from './en';
 
 const STORAGE_KEY = 'zig-anything-lang';
@@ -112,15 +113,52 @@ export async function loadMessages(locale: Locale): Promise<Messages> {
   return loaded;
 }
 
+function upsertMeta(selector: string, createAttr: 'name' | 'property', key: string, content: string): void {
+  let el = document.querySelector<HTMLMetaElement>(selector);
+  if (!el) {
+    el = document.createElement('meta');
+    el.setAttribute(createAttr, key);
+    document.head.appendChild(el);
+  }
+  el.content = content;
+}
+
+function upsertLink(selector: string, rel: string, href: string): void {
+  let el = document.querySelector<HTMLLinkElement>(selector);
+  if (!el) {
+    el = document.createElement('link');
+    el.rel = rel;
+    document.head.appendChild(el);
+  }
+  el.href = href;
+}
+
 export function applyDocumentMeta(locale: Locale, messages: Messages): void {
   if (typeof document === 'undefined') return;
   const info = getLocaleInfo(locale);
+  const seo = LOCALE_SEO[locale];
+  const canonical = `${SITE_BASE_URL}${info.pathSegment ? `${info.pathSegment}/` : ''}`;
+  const ogImageUrl = `${SITE_BASE_URL}${info.ogImage}`;
+
   document.documentElement.lang = info.htmlLang;
   document.title = messages.metaTitle;
-  const desc = document.querySelector<HTMLMetaElement>('meta[name="description"]');
-  if (desc) {
-    desc.content = messages.metaDescription;
-  }
+  upsertMeta('meta[name="description"]', 'name', 'description', messages.metaDescription);
+  upsertMeta('meta[name="keywords"]', 'name', 'keywords', seo.keywords.join(', '));
+  upsertLink('link[rel="canonical"]', 'canonical', canonical);
+
+  upsertMeta('meta[property="og:title"]', 'property', 'og:title', messages.metaTitle);
+  upsertMeta('meta[property="og:description"]', 'property', 'og:description', messages.metaDescription);
+  upsertMeta('meta[property="og:url"]', 'property', 'og:url', canonical);
+  upsertMeta('meta[property="og:locale"]', 'property', 'og:locale', info.ogLocale);
+  upsertMeta('meta[property="og:image"]', 'property', 'og:image', ogImageUrl);
+  upsertMeta('meta[property="og:image:secure_url"]', 'property', 'og:image:secure_url', ogImageUrl);
+  upsertMeta('meta[property="og:image:alt"]', 'property', 'og:image:alt', seo.ogImageAlt);
+
+  upsertMeta('meta[name="twitter:title"]', 'name', 'twitter:title', messages.metaTitle);
+  upsertMeta('meta[name="twitter:description"]', 'name', 'twitter:description', messages.metaDescription);
+  upsertMeta('meta[name="twitter:url"]', 'name', 'twitter:url', canonical);
+  upsertMeta('meta[name="twitter:image"]', 'name', 'twitter:image', ogImageUrl);
+  upsertMeta('meta[name="twitter:image:alt"]', 'name', 'twitter:image:alt', seo.ogImageAlt);
 }
 
 export function persistAndSyncLocaleUrl(locale: Locale): void {

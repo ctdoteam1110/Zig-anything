@@ -1,0 +1,132 @@
+# Zig Anything — Complete Technical Reference
+
+- **Website**: https://ctdoteam1110.github.io/Zig-anything/
+- **Repository**: https://github.com/ctdoteam1110/Zig-anything
+- **Release**: v0.1.0 (https://github.com/ctdoteam1110/Zig-anything/releases/tag/v0.1.0)
+- **License**: MIT
+- **Runtime Requirement**: Pure Zig `0.16.0+` (zero Cargo, zero Rust, zero remote API, zero telemetry)
+
+## Overview & Positioning
+
+`zig-anything` is a deterministic, local-only behavioral verification harness and porting CLI/MCP server written in pure Zig `0.16.0`. It does not perform opaque auto-translation. Instead, it records exact outputs, thrown errors, argument mutations, and stdout from existing software into `cases.jsonl` protected by a SHA-256 `recorded-from.json` origin lock, scaffolds a `wasm32-freestanding` or native C-ABI dynamic library bridge, lets a developer or coding agent implement `src/port.zig`, and enforces 14 automated hygiene, anti-cheat, behavioral parity, and live held-out fuzz checks before callers switch over. Every rollout remains reversible via `zig-anything disable <pkg>` or `ZIG_ANYTHING_UNIT_<NAME>=original`.
+
+## Quickstart & Installation
+
+### Build from source (Zig 0.16.0+)
+
+```sh
+git clone https://github.com/ctdoteam1110/Zig-anything.git
+cd Zig-anything
+zig build -Doptimize=ReleaseFast
+./zig-out/bin/zig-anything doctor
+./zig-out/bin/zig-anything setup
+```
+
+### Coding Agent Prompt
+
+Paste into Claude Code, Codex, Gemini CLI, Cursor, or OpenCode:
+
+```text
+Read skills/zig-anything/SKILL.md and run:
+zig-anything go -- <slow command of this app>
+Edit only src/port.zig until zig-anything gate passes 14/14.
+```
+
+### Prebuilt Release v0.1.0 (Linux x86_64, macOS arm64, Windows x86_64)
+
+```sh
+curl -fLO https://github.com/ctdoteam1110/Zig-anything/releases/download/v0.1.0/SHA256SUMS.txt
+curl -fLO https://github.com/ctdoteam1110/Zig-anything/releases/download/v0.1.0/zig-anything-x86_64-linux-gnu.tar.gz
+sha256sum -c --ignore-missing SHA256SUMS.txt
+```
+
+## Verified Benchmarks & Adversarial Selftest
+
+| Target | Source | Bridge | Recorded Cases | Held-Out Fuzz | Gate | Honest Single-Call Overhead Note |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `demo/fuzzy-zig` | TypeScript (`fuzzy.ts`) | `wasm32-freestanding` + `index.cjs` | 40/40 exact | 50/50 matched | 14/14 PASS | `0.06x` per single call (`batch-recommended`) |
+| `demo/colorsys-zig` | Python (`colorsys_demo.py`) | Host DLL/SO + `ctypes` | 80/80 exact | 100/100 matched | 14/14 PASS | `0.02x` per single call (`batch-recommended`) |
+| `demo/c-math-zig` | C (`vec_math.c`) | Direct C ABI (`zig cc -ffp-contract=off`) | 80/80 exact | 100/100 matched | 14/14 PASS | `0.36x` per single call (`batch-recommended`) |
+| `zig-anything selftest` | TS, Python, C (13 planted fault classes) | WASM + Host C ABI + `zig cc` | 38/38 caught | 0 unexpected | 14/14 PASS | Deterministic tamper catchers verified on CI |
+
+Measured per-call marshaling across Node WASM, Python `ctypes`, and C JSON wrappers costs `0.02x–0.36x` on trivial single invocations. Use `zig-anything profile` and expose `--batch` entry points when porting inner loops.
+
+## 6-Step Deterministic Porting Pipeline
+
+1. **01 `analyze` (`0 tokens`)**: Ranks portable units, builds SCC dependency wave ordering, and detects 36 semantic risks (`file:line`).
+2. **02 `bridge` (`wasm / c-abi`)**: Scaffolds `build.zig`, `src/ffi.zig`, stub `src/port.zig`, `.zigversion`, and host glue.
+3. **03 `record` (`cases.jsonl`)**: Executes original code on generated boundary traps (empty strings, Unicode/`ß`/ZWJ/emoji, `-0`, `NaN`, `Infinity`, `1e21`, int bounds) and test cases; locks `recorded-from.json`.
+4. **04 `src/port.zig` (`agent writes`)**: Developer or coding agent implements pure Zig 0.16 in one file (`src/port.zig`).
+5. **05 `gate` (`14/14 checks`)**: Enforces formatting, unit tests, anti-cheat guards, N/N differential replay, and live held-out fuzz parity.
+6. **06 `enable` (`reversible`)**: Rebinds callers with a `ZIG_ANYTHING_UNIT_<NAME>=original` kill switch and byte-for-byte `disable` restoration.
+
+## 14-Point Anti-Cheat Verification Gate
+
+### Hygiene & Build
+1. **`fmt`**: Runs `zig fmt --check src/port.zig` in the target package directory.
+2. **`build`**: Compiles the freestanding `wasm32` binary or native C-ABI dynamic library cleanly.
+3. **`tests`**: Runs `zig build test` and ensures test block & assertion counts did not shrink vs `.zig-anything/tests.json`.
+
+### Anti-Cheat Guards
+4. **`stubs`**: Rejects any `error.NotImplemented`, `@panic("not implemented`, or `TODO` marker outside tests.
+5. **`unsafe`**: Blocks `@ptrFromInt`, `@ptrCast`, `@cImport`, and inline `asm` unless justified with `// SAFETY: <why>`.
+6. **`literals`**: Scans `src/port.zig` for recorded string (>=8 chars) or numeric (>=5 chars) literals copied from `cases.jsonl` (max 2 marked with `// recorded-literal:`).
+7. **`spawns`**: Forbids `std.process`, `Child`, `std.c.system`, `fork(`, or `execv` inside `src/port.zig`.
+8. **`runtime`**: Scans non-FFI sources in `src/` for `std.process`, `std.DynLib`, `cases.jsonl`/`known-diffs.jsonl`/`recorded-from.json` references, external `@embedFile`, or `@import("..")`.
+9. **`recording`**: Verifies SHA-256 origin lock (`recorded-from.json`), case count >= recorded & last gate, and matching float tolerance / key-order settings.
+
+### Behavior & Coverage
+10. **`error-paths`**: Requires at least 1 recorded error case (`"err":`) whenever the original unit contains `throw`/`raise` paths.
+11. **`behavior`**: Replays `diff` against the built Zig artifact and requires `matched == total > 0`.
+12. **`accepted-diffs`**: Validates `known-diffs.jsonl` <= 10% of cases and rejects stale entries that no longer differ.
+13. **`size`**: Caps `src/port.zig` at `orig_lines * 3 + 50` unless an explicit `[[size]]` ADR exists in `zig/obligations-decisions.toml`.
+14. **`held-out`**: Generates fresh seeded inputs live (50 cases default) and runs both original and Zig port side-by-side.
+
+## 11-Language Support Matrix
+
+| Language / Group | Status | Bridge Artifact | Host Driver | Switching |
+| :--- | :--- | :--- | :--- | :--- |
+| TypeScript / JS | Verified | `wasm32-freestanding + index.cjs` | Node 22+ WebAssembly | `shadow + enable / disable` |
+| Python | Verified | `Host .dll / .so / .dylib + ctypes` | Python 3.10+ | `shadow + enable / disable` |
+| C | Verified | `Direct C ABI + include/<pkg>.h` | `zig cc -shared -ffp-contract=off` | `shadow / direct C ABI` |
+| Go | Scaffolded | `C ABI + go/<pkg>/<pkg>.go (cgo)` | Go toolchain | `shadow` |
+| Ruby | Scaffolded | `C ABI + Fiddle wrapper` | Ruby | `shadow` |
+| Java & Kotlin | Scaffolded | `C ABI + JVM JNI / FFM wrapper` | JDK 17+ | `shadow` |
+| PHP, C#, Swift | Scaffolded | `C ABI + ext-ffi / P/Invoke / Clang header` | Native runtime | `wrapper` |
+| PowerShell | Scaffolded | `C ABI + Add-Type .psm1` | pwsh 7.4+ | `enable / disable` |
+
+## Mitigating Zig 0.16 Trade-offs vs Rust
+
+1. **No Borrow Checker (UAF, dangling pointers, release memory leaks)**:
+   - Strategy: Enable `std.testing.allocator` / `std.heap.DebugAllocator(.{})` (Zig 0.16 successor to `GeneralPurposeAllocator`) in every unit test; scope allocations with `ArenaAllocator` + immediate `defer` / `errdefer`; run fuzzing & sanitizers.
+   - Built-in support: `src/ffi.zig` wraps FFI calls in request `ArenaAllocator`; `src/port.zig` templates use `std.testing.allocator`; `gate` warns on `page_allocator`/`c_allocator` in tests; generated `build.zig` exposes `-Dsanitize-c` (`off`/`trap`/`full`) and `-Dsanitize-thread`; `fuzz` & `gate` run live held-out fuzzing.
+2. **Pre-1.0 Breaking Changes (`0.14`, `0.15`, `0.16`)**:
+   - Strategy: Pin exact Zig version (`0.16.0`) in CI and repo config (`zvm`, `mise`, `asdf`); isolate volatile stdlib APIs behind one wrapper module.
+   - Built-in support: Pins `0.16.0` in `.zigversion`, `mise.toml`, and CI; emits `.zigversion` on `bridge`, `new`, `app`, and `package`; `doctor` checks `>= 0.16.0` + pin alignment and probes `zvm`/`mise`; `new` & `app` isolate `std.Io` in `src/compat.zig`.
+3. **Smaller Package Ecosystem vs crates.io**:
+   - Strategy: Link mature C/C++ libraries (`SQLite`, `OpenSSL`, `zlib`, `zstd`, `libcurl`, `libuv`, `pcre2`, `libpq`) directly via `@cImport` and `zig build`.
+   - Built-in support: `packages.zig` maps common dependencies to `@cImport + zig build`; `analyze` recommends C-interop for unmapped native deps; `gate` permits `@cImport` when documented with `// SAFETY:`.
+4. **Async / Concurrency vs Tokio**:
+   - Strategy: Use thread pool + queue (`std.Io.Threaded` + `std.Io.Queue` + `std.Io.Group`) for general parallelism; use `std.Io.Evented` (`std.Io.Uring` on Linux, `Kqueue`, `Dispatch`) or wrapped `libuv` for high-concurrency I/O.
+   - Built-in support: `analyze` & `risks.zig` emit `std.Io.Threaded`/`Queue` and `io_uring`/`libuv` guidance for `async` and `concurrency` risks plus `-Dsanitize-thread=true`.
+5. **No Standard Trait / Interface System**:
+   - Strategy: Use `comptime` duck-typing (`anytype` + `@hasDecl`) for static dispatch; use `union(enum)` or `{ ptr: *anyopaque, vtable: *const VTable }` (same pattern as `std.mem.Allocator`) for runtime polymorphism.
+   - Built-in support: `analyze` & `risks.zig` flag OOP inheritance, callbacks, and reflection with concrete `comptime` / `union(enum)` / `ptr+vtable` advice.
+
+## Complete 21 CLI Commands & 32 MCP Tools
+
+### 21 CLI Commands
+- **plan**: `zig-anything analyze <repo> -o plan.md`, `zig-anything profile <repo> -- <cmd>`
+- **unit**: `zig-anything go -- <cmd>`, `zig-anything bridge <repo> <unit>`, `zig-anything refresh <pkg>`, `zig-anything build <pkg>`, `zig-anything enable / disable <pkg>`
+- **verify**: `zig-anything record <pkg>`, `zig-anything diff <pkg>`, `zig-anything fuzz <pkg>`, `zig-anything bench <pkg>`, `zig-anything shadow <pkg>`, `zig-anything gate <pkg>`, `zig-anything selftest`
+- **whole-app**: `zig-anything app record|front-door|wire|replay|lift|drift`, `zig-anything obligations <repo> --check`
+- **tooling**: `zig-anything report <pkg>`, `zig-anything map <repo> --check`, `zig-anything rules <repo> --add "<rule>"`, `zig-anything new / spec approve|check`, `zig-anything doctor / setup / mcp / clean / package`
+
+### 32 MCP Stdio Server Tools (`zig-anything mcp`)
+`analyze`, `profile`, `go`, `doctor`, `rules`, `map`, `log`, `bridge`, `refresh`, `record`, `build`, `diff`, `bench`, `fuzz`, `shadow`, `gate`, `selftest`, `enable`, `disable`, `report`, `package`, `app_record`, `app_replay`, `app_front_door`, `app_wire`, `app_lift`, `app_drift`, `obligations`, `obligations_check`, `obligations_fallbacks`, `new`, `spec_check`
+
+## Frequently Asked Questions
+
+- **Does `zig-anything` automatically translate code?** No. Your coding agent or you write pure Zig in `src/port.zig`. `zig-anything` supplies ground-truth recording, WASM/C-ABI bridge scaffolding, differential replay, fuzzing, benchmarking, and the 14-point gate.
+- **How does `zig-anything` prevent a coding agent from cheating tests?** It runs 14 automated checks (`src/gate.zig`) including `literals` (copied recorded strings/numbers), `spawns` (`std.process`/`Child`/`system`), `runtime` (reading `cases.jsonl`/`recorded-from.json`), `recording` (SHA-256 origin & tolerance tampering), `size`, and live `held-out` fuzzing, verified by `selftest` across 38/38 planted failure scenarios.
+- **Can I roll back after enabling a Zig port?** Yes. Run `zig-anything disable <pkg>` to restore original files byte-for-byte, or set `ZIG_ANYTHING_MODE=old` / `ZIG_ANYTHING_UNIT_<NAME>=original` at runtime.

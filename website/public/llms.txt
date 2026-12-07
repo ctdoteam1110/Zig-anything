@@ -1,0 +1,33 @@
+# Zig Anything
+
+> Local-only, pure Zig 0.16.0 CLI (`zig-anything`) and 32-tool MCP stdio server for incrementally porting TypeScript, Python, C, and 8 other languages into Zig and proving behavioral parity via SHA-256 recorded ground truth, a 14-point anti-cheat verification gate, and reversible kill switches. Zero Cargo, zero telemetry, MIT licensed, Release v0.1.0.
+
+## Live Documentation Pages
+
+- [English Homepage](https://ctdoteam1110.github.io/Zig-anything/): Main Diazo Engineering Blueprint site, quickstart, demos, 14-point gate inspector, 11-language matrix, and 21-CLI / 32-MCP ledger.
+- [Tiếng Việt (Vietnamese)](https://ctdoteam1110.github.io/Zig-anything/vi/): Full Vietnamese translation of the documentation and verification inspector.
+- [日本語 (Japanese)](https://ctdoteam1110.github.io/Zig-anything/ja/): Full Japanese translation of the documentation and verification inspector.
+- [한국어 (Korean)](https://ctdoteam1110.github.io/Zig-anything/ko/): Full Korean translation of the documentation and verification inspector.
+- [中文 (Simplified Chinese)](https://ctdoteam1110.github.io/Zig-anything/zh/): Full Simplified Chinese translation of the documentation and verification inspector.
+- [Full Machine-Readable Reference](https://ctdoteam1110.github.io/Zig-anything/llms-full.txt): Complete single-file reference covering benchmarks, all 14 gate checks, 11 language bridges, Zig vs Rust mitigations, 21 CLI commands, 32 MCP tools, and FAQ.
+
+## Core Architecture & Docs
+
+- [README](https://github.com/ctdoteam1110/Zig-anything/blob/main/README.md): Project overview, install options, quickstart, and demo summaries.
+- [How It Works](https://github.com/ctdoteam1110/Zig-anything/blob/main/docs/how-it-works.md): End-to-end execution loop (`analyze`, `bridge`, `record`, `src/port.zig`, `diff`, `fuzz`, `bench`, `shadow`, `gate`, `enable`, `app`).
+- [Zig 0.16 vs Rust Mitigations](https://github.com/ctdoteam1110/Zig-anything/blob/main/docs/zig-vs-rust.md): Concrete strategies for memory safety without a borrow checker, version pinning, C/C++ `@cImport` interop, concurrency without Tokio, and `comptime`/`vtable` polymorphism.
+- [Language Support Status](https://github.com/ctdoteam1110/Zig-anything/blob/main/docs/STATUS.md): Parity status across all 11 supported target languages (`Verified` vs `Scaffolded`).
+- [FAQ](https://github.com/ctdoteam1110/Zig-anything/blob/main/docs/faq.md): Common engineering questions on translation vs verification, Zig 0.16, and rollback.
+- [Pitfalls & Semantic Traps](https://github.com/ctdoteam1110/Zig-anything/blob/main/docs/pitfalls.md): UTF-8 vs UTF-16 indexing, floor vs trunc modulo, `-0`/`NaN`/`Infinity` lossless JSON markers, Zig 0.16 API shifts, and hash map ordering.
+
+## Coding Agent Skills
+
+- [Main Agent Skill](https://github.com/ctdoteam1110/Zig-anything/blob/main/skills/zig-anything/SKILL.md): Step-by-step instructions for Claude Code, Codex, Gemini CLI, Cursor, and OpenCode.
+- [Zig 0.16 Engineering Playbook](https://github.com/ctdoteam1110/Zig-anything/blob/main/skills/zig-anything/zig-engineering.md): Copy-paste Zig 0.16 patterns for `DebugAllocator`/`ArenaAllocator`, `compat.zig`, `@cImport`, `std.Io.Threaded`/`Evented`, and `comptime`/`vtable`.
+- [Zig Auto-Install Skill](https://github.com/ctdoteam1110/Zig-anything/blob/main/skills/zig-install/SKILL.md): SHA-256 verified Zig 0.16+ installation across macOS, Linux, and Windows (`zvm`, `mise`, `asdf`, Homebrew, Scoop).
+
+## Verified End-to-End Demos
+
+- [demo/fuzzy-zig](https://github.com/ctdoteam1110/Zig-anything/blob/main/demo/fuzzy-zig/zig/fuzzy-zig/report/REPORT.md): TypeScript (`fuzzy.ts`) -> `wasm32-freestanding` + `index.cjs` (`40/40 exact`, `50/50` held-out, `14/14 PASS`).
+- [demo/colorsys-zig](https://github.com/ctdoteam1110/Zig-anything/blob/main/demo/colorsys-zig/zig/colorsys_demo-zig/report/REPORT.md): Python (`colorsys_demo.py`) -> Host DLL/SO + `ctypes` (`80/80 exact`, `100/100` held-out, `14/14 PASS`).
+- [demo/c-math-zig](https://github.com/ctdoteam1110/Zig-anything/blob/main/demo/c-math-zig/zig/vec_math-zig/report/REPORT.md): C (`vec_math.c`) -> Direct C ABI with `-ffp-contract=off` (`80/80 exact`, `100/100` held-out, `14/14 PASS`).
