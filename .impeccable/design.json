@@ -1,0 +1,542 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-07T12:25:00Z",
+  "title": "Design System: zig-anything",
+  "seededFrom": {
+    "world": "diazo-engineering-blueprint",
+    "seed": "seed:4bd7ec379396fd61",
+    "poolRevision": "c3b204a1eed6",
+    "handId": "4c8be165df815c6824791b975789c4a2"
+  },
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Drafting-Tape Amber",
+        "canonical": "#e9a82a",
+        "tonalRamp": [
+          "oklch(18% 0.04 78)",
+          "oklch(28% 0.07 78)",
+          "oklch(40% 0.11 78)",
+          "oklch(54% 0.14 78)",
+          "oklch(68% 0.16 78)",
+          "oklch(77% 0.16 78)",
+          "oklch(86% 0.12 78)",
+          "oklch(94% 0.05 78)"
+        ]
+      },
+      "primary-hover": {
+        "role": "primary",
+        "displayName": "Lit Drafting Amber",
+        "canonical": "#f5b63b",
+        "tonalRamp": [
+          "oklch(18% 0.04 78)",
+          "oklch(30% 0.08 78)",
+          "oklch(43% 0.12 78)",
+          "oklch(57% 0.15 78)",
+          "oklch(71% 0.16 78)",
+          "oklch(81% 0.16 78)",
+          "oklch(89% 0.12 78)",
+          "oklch(95% 0.04 78)"
+        ]
+      },
+      "primary-ink": {
+        "role": "primary",
+        "displayName": "Amber Ink Navy",
+        "canonical": "#082032",
+        "tonalRamp": [
+          "oklch(16% 0.03 243)",
+          "oklch(23% 0.05 243)",
+          "oklch(33% 0.06 243)",
+          "oklch(45% 0.06 243)",
+          "oklch(58% 0.05 243)",
+          "oklch(72% 0.04 243)",
+          "oklch(84% 0.02 243)",
+          "oklch(94% 0.01 243)"
+        ]
+      },
+      "secondary": {
+        "role": "secondary",
+        "displayName": "Dimension Callout Cyan",
+        "canonical": "#7dd3fc",
+        "tonalRamp": [
+          "oklch(18% 0.03 218)",
+          "oklch(30% 0.06 218)",
+          "oklch(44% 0.09 218)",
+          "oklch(58% 0.11 218)",
+          "oklch(71% 0.12 218)",
+          "oklch(82% 0.11 218)",
+          "oklch(90% 0.07 218)",
+          "oklch(96% 0.03 218)"
+        ]
+      },
+      "status-ok": {
+        "role": "tertiary",
+        "displayName": "Verified Pass Green",
+        "canonical": "#4ade80",
+        "tonalRamp": [
+          "oklch(18% 0.04 148)",
+          "oklch(30% 0.08 148)",
+          "oklch(44% 0.12 148)",
+          "oklch(58% 0.15 148)",
+          "oklch(71% 0.17 148)",
+          "oklch(80% 0.17 148)",
+          "oklch(89% 0.11 148)",
+          "oklch(95% 0.04 148)"
+        ]
+      },
+      "status-ok-tint": {
+        "role": "tertiary",
+        "displayName": "Verified Pass Tint",
+        "canonical": "rgba(74, 222, 128, 0.14)",
+        "tonalRamp": [
+          "oklch(18% 0.02 148)",
+          "oklch(28% 0.03 148)",
+          "oklch(40% 0.04 148)",
+          "oklch(52% 0.05 148)",
+          "oklch(65% 0.05 148)",
+          "oklch(78% 0.04 148)",
+          "oklch(88% 0.03 148)",
+          "oklch(95% 0.01 148)"
+        ]
+      },
+      "status-fail": {
+        "role": "tertiary",
+        "displayName": "Gate Divergence Red",
+        "canonical": "#fca5a5",
+        "tonalRamp": [
+          "oklch(18% 0.04 18)",
+          "oklch(30% 0.08 18)",
+          "oklch(44% 0.12 18)",
+          "oklch(58% 0.13 18)",
+          "oklch(71% 0.12 18)",
+          "oklch(81% 0.10 18)",
+          "oklch(90% 0.06 18)",
+          "oklch(96% 0.02 18)"
+        ]
+      },
+      "status-fail-tint": {
+        "role": "tertiary",
+        "displayName": "Gate Divergence Tint",
+        "canonical": "rgba(248, 113, 113, 0.14)",
+        "tonalRamp": [
+          "oklch(18% 0.02 18)",
+          "oklch(28% 0.03 18)",
+          "oklch(40% 0.04 18)",
+          "oklch(52% 0.05 18)",
+          "oklch(65% 0.05 18)",
+          "oklch(78% 0.04 18)",
+          "oklch(88% 0.03 18)",
+          "oklch(95% 0.01 18)"
+        ]
+      },
+      "neutral-ground": {
+        "role": "neutral",
+        "displayName": "Prussian Diazo Indigo",
+        "canonical": "#09283b",
+        "tonalRamp": [
+          "oklch(16% 0.03 240)",
+          "oklch(26% 0.05 240)",
+          "oklch(36% 0.06 240)",
+          "oklch(48% 0.06 240)",
+          "oklch(61% 0.05 240)",
+          "oklch(74% 0.04 240)",
+          "oklch(85% 0.02 240)",
+          "oklch(94% 0.01 240)"
+        ]
+      },
+      "surface-deep": {
+        "role": "neutral",
+        "displayName": "Deep Blueprint Cavity",
+        "canonical": "#061a2d",
+        "tonalRamp": [
+          "oklch(14% 0.03 243)",
+          "oklch(21% 0.05 243)",
+          "oklch(32% 0.06 243)",
+          "oklch(44% 0.06 243)",
+          "oklch(57% 0.05 243)",
+          "oklch(71% 0.04 243)",
+          "oklch(83% 0.02 243)",
+          "oklch(94% 0.01 243)"
+        ]
+      },
+      "surface-header": {
+        "role": "neutral",
+        "displayName": "Blueprint Strip Blue",
+        "canonical": "#07273b",
+        "tonalRamp": [
+          "oklch(16% 0.03 240)",
+          "oklch(25% 0.05 240)",
+          "oklch(35% 0.06 240)",
+          "oklch(47% 0.06 240)",
+          "oklch(60% 0.05 240)",
+          "oklch(73% 0.04 240)",
+          "oklch(85% 0.02 240)",
+          "oklch(94% 0.01 240)"
+        ]
+      },
+      "surface-margin": {
+        "role": "neutral",
+        "displayName": "Perimeter Rail Indigo",
+        "canonical": "#071e38",
+        "tonalRamp": [
+          "oklch(15% 0.03 246)",
+          "oklch(23% 0.05 246)",
+          "oklch(34% 0.06 246)",
+          "oklch(46% 0.06 246)",
+          "oklch(59% 0.05 246)",
+          "oklch(72% 0.04 246)",
+          "oklch(84% 0.02 246)",
+          "oklch(94% 0.01 246)"
+        ]
+      },
+      "surface-panel": {
+        "role": "neutral",
+        "displayName": "Title Block Slate",
+        "canonical": "#072238",
+        "tonalRamp": [
+          "oklch(15% 0.03 242)",
+          "oklch(24% 0.05 242)",
+          "oklch(34% 0.06 242)",
+          "oklch(46% 0.06 242)",
+          "oklch(59% 0.05 242)",
+          "oklch(72% 0.04 242)",
+          "oklch(84% 0.02 242)",
+          "oklch(94% 0.01 242)"
+        ]
+      },
+      "chalk": {
+        "role": "neutral",
+        "displayName": "Chalk White",
+        "canonical": "#e8eff5",
+        "tonalRamp": [
+          "oklch(18% 0.01 240)",
+          "oklch(30% 0.01 240)",
+          "oklch(43% 0.01 240)",
+          "oklch(56% 0.01 240)",
+          "oklch(70% 0.01 240)",
+          "oklch(82% 0.01 240)",
+          "oklch(91% 0.01 240)",
+          "oklch(95% 0.01 240)"
+        ]
+      },
+      "chalk-dim": {
+        "role": "neutral",
+        "displayName": "Drafted Chalk Dim",
+        "canonical": "#cfe0ee",
+        "tonalRamp": [
+          "oklch(18% 0.01 239)",
+          "oklch(29% 0.02 239)",
+          "oklch(42% 0.02 239)",
+          "oklch(55% 0.02 239)",
+          "oklch(68% 0.02 239)",
+          "oklch(80% 0.02 239)",
+          "oklch(89% 0.02 239)",
+          "oklch(95% 0.01 239)"
+        ]
+      },
+      "chalk-muted": {
+        "role": "neutral",
+        "displayName": "Faded Graphite Chalk",
+        "canonical": "#9eb9d0",
+        "tonalRamp": [
+          "oklch(18% 0.01 239)",
+          "oklch(29% 0.02 239)",
+          "oklch(41% 0.03 239)",
+          "oklch(54% 0.03 239)",
+          "oklch(67% 0.03 239)",
+          "oklch(77% 0.03 239)",
+          "oklch(87% 0.02 239)",
+          "oklch(95% 0.01 239)"
+        ]
+      },
+      "rule-primary": {
+        "role": "neutral",
+        "displayName": "Orthographic Line Primary",
+        "canonical": "rgba(232, 239, 245, 0.78)",
+        "tonalRamp": [
+          "oklch(18% 0.01 240)",
+          "oklch(30% 0.01 240)",
+          "oklch(43% 0.01 240)",
+          "oklch(56% 0.01 240)",
+          "oklch(69% 0.01 240)",
+          "oklch(81% 0.01 240)",
+          "oklch(90% 0.01 240)",
+          "oklch(95% 0.01 240)"
+        ]
+      },
+      "rule-mid": {
+        "role": "neutral",
+        "displayName": "Orthographic Line Mid",
+        "canonical": "rgba(207, 224, 238, 0.56)",
+        "tonalRamp": [
+          "oklch(18% 0.01 239)",
+          "oklch(29% 0.02 239)",
+          "oklch(42% 0.02 239)",
+          "oklch(55% 0.02 239)",
+          "oklch(68% 0.02 239)",
+          "oklch(79% 0.02 239)",
+          "oklch(88% 0.02 239)",
+          "oklch(95% 0.01 239)"
+        ]
+      },
+      "rule-soft": {
+        "role": "neutral",
+        "displayName": "Orthographic Line Soft",
+        "canonical": "rgba(207, 224, 238, 0.28)",
+        "tonalRamp": [
+          "oklch(18% 0.01 239)",
+          "oklch(29% 0.01 239)",
+          "oklch(41% 0.01 239)",
+          "oklch(54% 0.01 239)",
+          "oklch(67% 0.01 239)",
+          "oklch(78% 0.01 239)",
+          "oklch(88% 0.01 239)",
+          "oklch(95% 0.01 239)"
+        ]
+      },
+      "field-border": {
+        "role": "neutral",
+        "displayName": "Command Field Border",
+        "canonical": "#b6cbe0",
+        "tonalRamp": [
+          "oklch(18% 0.01 239)",
+          "oklch(29% 0.02 239)",
+          "oklch(42% 0.02 239)",
+          "oklch(55% 0.03 239)",
+          "oklch(68% 0.03 239)",
+          "oklch(82% 0.02 239)",
+          "oklch(90% 0.02 239)",
+          "oklch(95% 0.01 239)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Uppercase condensed hero thesis headline (Big Shoulders 700, 3.6337cqw desktop / 2.25rem mobile)."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Header and footer brand wordmark in Finlandica Headline 500 (2.25cqw desktop / 1.25rem mobile)."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Sequential station bar headings (02 through 06) in Blueprint Mono 500."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Engineering descriptions, marshaling notes, and gate enforcement prose in Finlandica Headline 400 (65ch-75ch)."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Table headers, coordinate ticks, diagnostic labels, status badges, and segmented filter tabs in Blueprint Mono 600."
+      },
+      "mono": {
+        "displayName": "Monospace",
+        "purpose": "CLI commands, primary Release CTA (Iosevka Charon Mono 400), transcripts, failure logs, and MCP tool chips."
+      }
+    },
+    "shadows": [
+      {
+        "name": "perimeter-double-rule-left",
+        "value": "inset -1.5px 0 0 rgba(232, 239, 245, 0.88), inset -5px 0 0 #071e38, inset -6.5px 0 0 rgba(232, 239, 245, 0.68)",
+        "purpose": "Hard-edged double-ruled registration border inside the desktop left coordinate rail (zero blur)."
+      },
+      {
+        "name": "perimeter-double-rule-right",
+        "value": "inset 1.5px 0 0 rgba(232, 239, 245, 0.88), inset 5px 0 0 #071e38, inset 6.5px 0 0 rgba(232, 239, 245, 0.68)",
+        "purpose": "Hard-edged double-ruled registration border inside the desktop right coordinate rail (zero blur)."
+      },
+      {
+        "name": "trace-jump-pulse",
+        "value": "inset 0 0 0 1.5px #7dd3fc",
+        "purpose": "Peak inset cyan frame pulse during bp-trace-pulse (700ms) when jumping from schematic callout to table row or transcript."
+      },
+      {
+        "name": "inspector-settle-datum",
+        "value": "inset 0 2px 0 0 #e9a82a",
+        "purpose": "Top-edge amber datum rule during bp-spec-settle (260ms) when changing active gate check."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-diazo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Sole easing curve across control transitions (220ms), row highlights (280ms), spec settle (260ms), and trace pulses (700ms)."
+      },
+      {
+        "name": "duration-control",
+        "value": "220ms",
+        "purpose": "Color, border-color, and background-color transitions on buttons, tabs, and schematic hits."
+      },
+      {
+        "name": "duration-row-highlight",
+        "value": "280ms",
+        "purpose": "Persistent row highlight fade on selected demo verification rows."
+      },
+      {
+        "name": "duration-spec-settle",
+        "value": "260ms",
+        "purpose": "One-shot top amber datum animation when switching active 14-point gate checks."
+      },
+      {
+        "name": "duration-trace-pulse",
+        "value": "700ms",
+        "purpose": "One-shot cyan highlight pulse on schematic jump targets."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "0.01ms",
+        "purpose": "Global override inside @media (prefers-reduced-motion: reduce) paired with scroll-behavior: auto."
+      }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "blueprint-desktop", "value": "900px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "sheet-max", "value": "1600px" }
+    ],
+    "assets": {
+      "fonts": [
+        { "family": "Big Shoulders", "weight": 700, "file": "website/src/assets/fonts/big-shoulders-700.woff2" },
+        { "family": "Finlandica Headline", "weight": 400, "file": "website/src/assets/fonts/finlandica-400.woff2" },
+        { "family": "Finlandica Headline", "weight": 500, "file": "website/src/assets/fonts/finlandica-500.woff2" },
+        { "family": "Blueprint Mono", "weight": 400, "file": "website/src/assets/fonts/iosevka-charon-mono-400.woff2" },
+        { "family": "Blueprint Mono", "weight": 500, "file": "website/src/assets/fonts/blueprint-mono-500.woff2" },
+        { "family": "Blueprint Mono", "weight": 600, "file": "website/src/assets/fonts/blueprint-mono-600.woff2" },
+        { "family": "Iosevka Charon Mono", "weight": 400, "file": "website/src/assets/fonts/iosevka-charon-mono-400.woff2" }
+      ],
+      "plates": [
+        { "id": "blueprint-grid-texture", "file": "website/public/assets/plates/blueprint-grid-texture.png", "size": "780x148", "usage": "Tiled diazo millimeter grid surface background (repeat, 780px x 148px / 56.686% hero scale)." },
+        { "id": "flow-schematic-plate", "file": "website/public/assets/plates/flow-schematic-plate.png", "size": "2376x488", "usage": "Orthographic 5-stage verification pipeline linework with corner reticles, chalk arrows, and cyan drop leaders." },
+        { "id": "verified-seal", "file": "website/public/assets/plates/verified-seal.png", "size": "368x336", "usage": "Scalloped metallic amber-gold 14/14 Verified seal stamp in top-right header." }
+      ],
+      "mark": "website/public/logo.svg"
+    }
+  },
+  "components": [
+    {
+      "name": "Primary CTA Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Full-width Drafting-Tape Amber release download button inside the Title Block.",
+      "html": "<a href=\"#release\" class=\"ds-btn-primary\">Download Release v0.1.0</a>",
+      "css": ".ds-btn-primary { display: flex; align-items: center; justify-content: center; min-height: 46px; padding: 12px 24px; border-radius: 9px; background-color: var(--bp-amber, #e9a82a); color: var(--bp-amber-ink, #082032); font-family: \"Iosevka Charon Mono\", \"Blueprint Mono\", monospace; font-size: 0.875rem; font-weight: 400; text-decoration: none; cursor: pointer; transition: background-color 220ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-primary:hover { background-color: var(--bp-amber-hover, #f5b63b); } .ds-btn-primary:focus-visible { outline: 2px solid var(--bp-amber, #e9a82a); outline-offset: 2px; } .ds-btn-primary:active { background-color: var(--bp-amber, #e9a82a); }"
+    },
+    {
+      "name": "Framed Copy Button",
+      "kind": "button",
+      "refersTo": "button-copy",
+      "description": "Compact light-slate bordered button paired beside quickstart snippets and CLI rows.",
+      "html": "<button type=\"button\" class=\"ds-btn-copy\">Copy</button>",
+      "css": ".ds-btn-copy { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 8px 16px; border-radius: 4px; border: 1.5px solid #b6cbe0; background-color: var(--bp-header, #07273b); color: var(--bp-chalk, #e8eff5); font-family: \"Blueprint Mono\", \"Iosevka Charon Mono\", monospace; font-size: 0.75rem; font-weight: 400; cursor: pointer; transition: border-color 220ms cubic-bezier(0.16, 1, 0.3, 1), color 220ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-copy:hover { border-color: var(--bp-amber, #e9a82a); color: var(--bp-amber, #e9a82a); } .ds-btn-copy:focus-visible { outline: 2px solid var(--bp-amber, #e9a82a); outline-offset: 2px; } .ds-btn-copy:active { background-color: var(--bp-deep, #061a2d); }"
+    },
+    {
+      "name": "Segmented Quickstart Tabs",
+      "kind": "chip",
+      "refersTo": "tab-quickstart",
+      "description": "Zero-radius 4-column segmented selector snapping active tabs to Drafting-Tape Amber.",
+      "html": "<div role=\"tablist\" class=\"ds-tab-strip\"><button type=\"button\" role=\"tab\" aria-selected=\"true\" class=\"ds-tab ds-tab-active\">Build source</button><button type=\"button\" role=\"tab\" aria-selected=\"false\" class=\"ds-tab\">Agent prompt</button><button type=\"button\" role=\"tab\" aria-selected=\"false\" class=\"ds-tab\">Release v0.1.0</button><button type=\"button\" role=\"tab\" aria-selected=\"false\" class=\"ds-tab\">Install Zig 0.16+</button></div>",
+      "css": ".ds-tab-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--bp-line, rgba(232, 239, 245, 0.78)); border-bottom: 1px solid var(--bp-line, rgba(232, 239, 245, 0.78)); } .ds-tab { min-height: 44px; padding: 8px 12px; border: 0; border-right: 1px solid var(--bp-line-mid, rgba(207, 224, 238, 0.56)); border-radius: 0; background-color: var(--bp-panel, #072238); color: var(--bp-chalk, #e8eff5); font-family: \"Blueprint Mono\", monospace; font-size: 0.75rem; font-weight: 400; white-space: nowrap; cursor: pointer; transition: background-color 220ms cubic-bezier(0.16, 1, 0.3, 1), color 220ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-tab:last-child { border-right: 0; } .ds-tab:hover { background-color: var(--bp-ground, #09283b); } .ds-tab.ds-tab-active { background-color: var(--bp-amber, #e9a82a); color: var(--bp-amber-ink, #082032); font-weight: 600; } .ds-tab:focus-visible { outline: 2px solid var(--bp-amber, #e9a82a); outline-offset: -2px; }"
+    },
+    {
+      "name": "Command Search Input",
+      "kind": "input",
+      "refersTo": "input-search",
+      "description": "Recessed deep-indigo search field filtering CLI commands and 32 MCP tools.",
+      "html": "<input type=\"search\" class=\"ds-input-search\" placeholder=\"Filter 21 commands &amp; 32 MCP tools...\" aria-label=\"Search CLI commands and MCP tools\" />",
+      "css": ".ds-input-search { width: 100%; min-height: 40px; padding: 8px 12px; border-radius: 4px; border: 1.5px solid #b6cbe0; background-color: var(--bp-deep, #061a2d); color: var(--bp-chalk, #e8eff5); caret-color: var(--bp-amber, #e9a82a); font-family: \"Blueprint Mono\", monospace; font-size: 0.875rem; transition: border-color 220ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-input-search::placeholder { color: var(--bp-muted, #9eb9d0); } .ds-input-search:hover { border-color: var(--bp-chalk, #e8eff5); } .ds-input-search:focus-visible { outline: 2px solid var(--bp-amber, #e9a82a); outline-offset: 2px; }"
+    },
+    {
+      "name": "Primary Drawing Navigation",
+      "kind": "nav",
+      "refersTo": "nav-primary",
+      "description": "Header bar pairing the inline geometric Z brand mark, Drawing ID, and underlined monospace links.",
+      "html": "<header class=\"ds-nav-bar\"><div class=\"ds-nav-brand\"><svg viewBox=\"0 0 64 54\" width=\"32\" height=\"27\" aria-hidden=\"true\" fill=\"none\"><polygon points=\"5,11 24,11 14,21 14,37 5,46\" fill=\"#e8eff5\"/><polygon points=\"27,11 43,11 57,4 30,36 42,36 34,45 17,45 6,51 33,19 20,19\" fill=\"#e8eff5\"/><polygon points=\"58,10 58,45 39,45 49,35 49,19\" fill=\"#e8eff5\"/></svg><span class=\"ds-nav-wordmark\">zig-anything</span><span class=\"ds-nav-dwg\">Drawing ID: ZA-0.16.0</span></div><nav aria-label=\"Primary\" class=\"ds-nav-links\"><a href=\"#demos\" class=\"ds-nav-link ds-nav-active\">Proof</a><a href=\"#gate\" class=\"ds-nav-link\">Gate</a><a href=\"#languages\" class=\"ds-nav-link\">Languages</a><a href=\"#commands\" class=\"ds-nav-link\">Commands</a></nav></header>",
+      "css": ".ds-nav-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 16px; background-color: var(--bp-header, #07273b); border-bottom: 1.5px solid var(--bp-line, rgba(232, 239, 245, 0.78)); } .ds-nav-brand { display: flex; align-items: center; gap: 12px; } .ds-nav-wordmark { font-family: \"Finlandica Headline\", sans-serif; font-size: 1.25rem; font-weight: 500; letter-spacing: -0.015em; color: var(--bp-chalk, #e8eff5); } .ds-nav-dwg { font-family: \"Blueprint Mono\", monospace; font-size: 0.75rem; color: var(--bp-chalk-dim, #cfe0ee); } .ds-nav-links { display: flex; align-items: center; gap: 20px; font-family: \"Blueprint Mono\", monospace; font-size: 0.875rem; } .ds-nav-link { padding: 4px 0; color: var(--bp-chalk-dim, #cfe0ee); text-decoration: none; border-bottom: 1.5px solid transparent; transition: color 220ms cubic-bezier(0.16, 1, 0.3, 1), border-color 220ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-nav-link.ds-nav-active { color: var(--bp-chalk, #e8eff5); border-bottom-color: var(--bp-chalk, #e8eff5); } .ds-nav-link:hover { color: var(--bp-amber, #e9a82a); border-bottom-color: var(--bp-amber, #e9a82a); } .ds-nav-link:focus-visible { outline: 2px solid var(--bp-amber, #e9a82a); outline-offset: 2px; }"
+    },
+    {
+      "name": "Verification Status Chip",
+      "kind": "chip",
+      "refersTo": "badge-verified",
+      "description": "Sharp 0px rectangular tier badges distinguishing Verified green from Scaffolded cyan bridges.",
+      "html": "<div class=\"ds-badge-row\"><span class=\"ds-badge ds-badge-verified\">Verified</span><span class=\"ds-badge ds-badge-scaffolded\">Scaffolded</span></div>",
+      "css": ".ds-badge-row { display: inline-flex; gap: 8px; } .ds-badge { display: inline-block; padding: 2px 8px; border-radius: 0; font-family: \"Blueprint Mono\", monospace; font-size: 0.75rem; font-weight: 600; line-height: 1.3; } .ds-badge-verified { border: 1px solid var(--bp-ok, #4ade80); color: var(--bp-ok, #4ade80); background-color: var(--bp-ok-tint, rgba(74, 222, 128, 0.14)); } .ds-badge-scaffolded { border: 1px solid var(--bp-cyan, #7dd3fc); color: var(--bp-cyan, #7dd3fc); background-color: transparent; }"
+    },
+    {
+      "name": "Stepped Architectural Title Block",
+      "kind": "card",
+      "refersTo": "card-title-block",
+      "description": "Asymmetric notched Title Block anchoring quickstart tabs, command bar, and Release CTA.",
+      "html": "<div class=\"ds-title-block\"><div class=\"ds-tb-crown\"><div class=\"ds-tb-flange-left\">LOCAL QUICKSTART // ZERO-CARGO</div><div class=\"ds-tb-notch\"></div><div class=\"ds-tb-flange-right\">DWG ZA-0.16.0</div></div><div class=\"ds-tb-body\"><div class=\"ds-tb-cmd\"><code>zig build -Doptimize=ReleaseFast</code><button type=\"button\" class=\"ds-tb-copy\">Copy</button></div><a href=\"#release\" class=\"ds-tb-cta\">Download Release v0.1.0</a></div></div>",
+      "css": ".ds-title-block { font-family: \"Blueprint Mono\", monospace; color: var(--bp-chalk, #e8eff5); } .ds-tb-crown { display: grid; grid-template-columns: 63.5% 8.5% 28%; align-items: end; } .ds-tb-flange-left, .ds-tb-flange-right { padding: 8px 12px; background-color: var(--bp-panel, #072238); border-top: 1.5px solid var(--bp-line, rgba(232, 239, 245, 0.78)); border-left: 1.5px solid var(--bp-line, rgba(232, 239, 245, 0.78)); border-right: 1.5px solid var(--bp-line, rgba(232, 239, 245, 0.78)); font-size: 0.75rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ds-tb-flange-right { text-align: center; } .ds-tb-notch { height: 12px; background-color: var(--bp-panel, #072238); border-top: 1.5px solid var(--bp-line, rgba(232, 239, 245, 0.78)); } .ds-tb-body { padding: 14px; background-color: var(--bp-panel, #072238); border: 1.5px solid var(--bp-line, rgba(232, 239, 245, 0.78)); display: flex; flex-direction: column; gap: 12px; } .ds-tb-cmd { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px 6px 14px; border-radius: 6px; border: 1.5px solid #b6cbe0; background-color: #08243A; font-size: 0.875rem; } .ds-tb-copy { min-height: 36px; padding: 6px 14px; border-radius: 4px; border: 1.5px solid #b6cbe0; background-color: #09273D; color: var(--bp-chalk, #e8eff5); font: inherit; font-size: 0.75rem; cursor: pointer; transition: border-color 220ms cubic-bezier(0.16, 1, 0.3, 1), color 220ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-tb-copy:hover { border-color: var(--bp-amber, #e9a82a); color: var(--bp-amber, #e9a82a); } .ds-tb-cta { display: flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 9px; background-color: var(--bp-amber, #e9a82a); color: var(--bp-amber-ink, #082032); text-decoration: none; font-size: 0.875rem; transition: background-color 220ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-tb-cta:hover { background-color: var(--bp-amber-hover, #f5b63b); } .ds-tb-copy:focus-visible, .ds-tb-cta:focus-visible { outline: 2px solid var(--bp-amber, #e9a82a); outline-offset: 2px; }"
+    },
+    {
+      "name": "Gate Diagnostic Inspector",
+      "kind": "custom",
+      "refersTo": "panel-inspector",
+      "description": "Corner-reticled inspection readout displaying enforced rules, failure stderr, and check stepping.",
+      "html": "<div class=\"ds-inspector\"><div class=\"ds-insp-head\"><span>CHECK 01 // fmt</span><span class=\"ds-insp-group\">Hygiene &amp; Build</span></div><div class=\"ds-insp-body\"><div class=\"ds-insp-label\">ENFORCES</div><p class=\"ds-insp-prose\">Canonical formatting via zig fmt --check.</p><div class=\"ds-insp-label\">TYPICAL GATE FAILURE</div><pre class=\"ds-insp-fail\"><code>error: src/port.zig is not formatted</code></pre><div class=\"ds-insp-nav\"><button type=\"button\" class=\"ds-insp-btn\">&lt;- Prev check</button><span class=\"ds-insp-count\">01 of 14</span><button type=\"button\" class=\"ds-insp-btn\">Next check -&gt;</button></div></div></div>",
+      "css": ".ds-inspector { border: 1.5px solid var(--bp-line, rgba(232, 239, 245, 0.78)); background-color: var(--bp-panel, #072238); background-image: linear-gradient(to right, var(--bp-chalk, #e8eff5) 8px, transparent 8px), linear-gradient(to bottom, var(--bp-chalk, #e8eff5) 8px, transparent 8px), linear-gradient(to left, var(--bp-chalk, #e8eff5) 8px, transparent 8px), linear-gradient(to bottom, var(--bp-chalk, #e8eff5) 8px, transparent 8px), linear-gradient(to right, var(--bp-chalk, #e8eff5) 8px, transparent 8px), linear-gradient(to top, var(--bp-chalk, #e8eff5) 8px, transparent 8px), linear-gradient(to left, var(--bp-chalk, #e8eff5) 8px, transparent 8px), linear-gradient(to top, var(--bp-chalk, #e8eff5) 8px, transparent 8px); background-repeat: no-repeat; background-position: top left, top left, top right, top right, bottom left, bottom left, bottom right, bottom right; background-size: 8px 1.5px, 1.5px 8px, 8px 1.5px, 1.5px 8px, 8px 1.5px, 1.5px 8px, 8px 1.5px, 1.5px 8px; } .ds-insp-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1.5px solid var(--bp-line, rgba(232, 239, 245, 0.78)); background-color: var(--bp-header, #07273b); font-family: \"Blueprint Mono\", monospace; font-size: 0.875rem; font-weight: 600; color: var(--bp-chalk, #e8eff5); } .ds-insp-group { padding: 2px 8px; border: 1px solid var(--bp-cyan, #7dd3fc); color: var(--bp-cyan, #7dd3fc); font-size: 0.75rem; font-weight: 400; } .ds-insp-body { padding: 16px; display: flex; flex-direction: column; gap: 14px; } .ds-insp-label { font-family: \"Blueprint Mono\", monospace; font-size: 0.75rem; color: var(--bp-muted, #9eb9d0); } .ds-insp-prose { margin: 0; font-family: \"Finlandica Headline\", sans-serif; font-size: 0.9375rem; line-height: 1.5; color: var(--bp-chalk, #e8eff5); } .ds-insp-fail { margin: 0; padding: 12px; background-color: var(--bp-deep, #061a2d); border: 1px solid var(--bp-line-soft, rgba(207, 224, 238, 0.28)); font-family: \"Blueprint Mono\", monospace; font-size: 0.75rem; color: var(--bp-fail, #fca5a5); } .ds-insp-nav { display: flex; align-items: center; justify-content: space-between; padding-top: 8px; border-top: 1px solid var(--bp-line-soft, rgba(207, 224, 238, 0.28)); font-family: \"Blueprint Mono\", monospace; font-size: 0.75rem; } .ds-insp-btn { min-height: 40px; padding: 8px 14px; border: 1px solid var(--bp-line-mid, rgba(207, 224, 238, 0.56)); background-color: var(--bp-deep, #061a2d); color: var(--bp-chalk, #e8eff5); font: inherit; cursor: pointer; transition: border-color 220ms cubic-bezier(0.16, 1, 0.3, 1), color 220ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-insp-btn:hover { border-color: var(--bp-amber, #e9a82a); color: var(--bp-amber, #e9a82a); } .ds-insp-btn:focus-visible { outline: 2px solid var(--bp-amber, #e9a82a); outline-offset: 2px; } .ds-insp-count { color: var(--bp-muted, #9eb9d0); font-variant-numeric: tabular-nums; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Diazo Engineering Blueprint",
+    "overview": "The `zig-anything` design system translates mid-century ammonia-line mechanical and electrical drafting sheets into a live interactive verification surface. Rather than dark-slate cards floating in blank margins, the entire viewport operates as a continuous Prussian diazo sheet (`#09283b`) tiled with a millimeter graph raster (`assets/plates/blueprint-grid-texture.png`), framed by double-ruled `A1`–`F1` and `1`–`12` perimeter coordinate rails, and anchored by a stepped architectural Title Block.\n\nVisual density is high, crisp, and engineering-honest. Chalk-white orthographic linework (`1.5px solid`) and high-contrast monospace telemetry (`tabular-nums`) carry reproducible local verification data—pass ratios, held-out counts, marshaling notes, and anti-cheat diagnostics—without decorative gradients, glass blurs, or ambient shadows. Drafting-tape amber (`#e9a82a`) is rationed strictly for the primary release download, active inspection selectors, and interactive hover focus, while fine cyan (`#7dd3fc`) marks dimension callouts and live telemetry readouts.",
+    "keyCharacteristics": [
+      "Continuous full-bleed Prussian diazo millimeter grid ground tiled from `assets/plates/blueprint-grid-texture.png` (`780px × 148px` repeat) with zero dead margin.",
+      "Double-ruled perimeter coordinate registration (`A1`–`F1` horizontal zones, `1`–`4` hero rows, `5`–`12` ledger rows) on viewports `>= 900px`.",
+      "Four self-hosted fonts (`Big Shoulders`, `Finlandica Headline`, `Blueprint Mono`, `Iosevka Charon Mono`) balancing condensed display authority with tabular diagnostic legibility.",
+      "Three raster plates (`verified-seal.png`, `flow-schematic-plate.png`, `blueprint-grid-texture.png`) paired with semantic HTML/React interactive overlays, corner registration reticles, and a sharp `0px` orthographic geometry punctuated only by tactical rounding on quickstart controls.",
+      "Single exponential motion curve (`cubic-bezier(0.16, 1, 0.3, 1)`) for color shifts, trace pulses, and inspector settle bars, honoring `prefers-reduced-motion`."
+    ],
+    "rules": [
+      {
+        "name": "The Rationed Amber Rule",
+        "body": "Drafting-Tape Amber (`#e9a82a`) appears exclusively on primary download actions, active selection fills, report/release hyperlinks, and `:focus-visible` outlines so the focal hierarchy never dilutes across dense indigo tables.",
+        "section": "colors"
+      },
+      {
+        "name": "The Cyan Dimension Rule",
+        "body": "Dimension Callout Cyan (`#7dd3fc`) carries telemetry metrics, inline code names, and proof status indicators—never decorative background washes outside one-shot trace highlight pulses.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Metric Rule",
+        "body": "Every ratio (`40/40`, `80/80`, `14/14`, `38/38`), multiplier (`0.02x–0.36x`), step index (`01`–`06`), and coordinate label uses `font-variant-numeric: tabular-nums` so schematic nodes, schedules, and counter strips align vertically without jitter.",
+        "section": "typography"
+      },
+      {
+        "name": "The Single-Canvas Proportional Type Rule",
+        "body": "Within the desktop hero sheet (`>= 900px`), typography scales via container-query units (`cqw`) against the `1376 / 768` sheet width so all 33 regions maintain exact comp geometry without line-wrap drift.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Orthographic Rule",
+        "body": "Surfaces never cast blurred elevation shadows; hierarchy is established solely through recessed indigo cavities (`#061a2d` inside `#072238`), `1.5px` chalk framing, and double-ruled margin hairlines.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Single-Curve Motion Rule",
+        "body": "Every transition (`220ms` control state, `280ms` row highlight) and keyframe pulse (`260ms` settle, `700ms` trace) shares `cubic-bezier(0.16, 1, 0.3, 1)` and collapses to `0.01ms` under `prefers-reduced-motion: reduce`.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep all data tables, station bars, segmented tabs, and diagnostic panels at `0px` radius with `1.5px` chalk perimeter rules and `1px` internal cell dividers.",
+      "Do reserve Drafting-Tape Amber (`#e9a82a`) strictly for primary download actions, active selection fills, report/release links, and keyboard focus outlines.",
+      "Do render schematic text labels, interactive callout buttons, tabs, and copyable commands as semantic HTML/React controls over raster plates rather than baking legible UI text into PNG images.",
+      "Do apply `tabular-nums` (`font-variant-numeric: tabular-nums`) to every verification ratio, metric multiplier, step number, and coordinate tick.",
+      "Do collapse the proportional `1376 / 768` sheet and `2.18%` side coordinate rails cleanly below `900px` into a single-column vertical flow stack and responsive `<article>` cards with `>= 36px`–`44px` tap targets."
+    ],
+    "donts": [
+      "Don't add blurred ambient `box-shadow` elevations, glassmorphism blurs, or gradient card backgrounds on top of the flat Prussian diazo sheet.",
+      "Don't introduce unrendered light-paper (`vellum`) surfaces into tables or panels, or mix soft pill radii (`rounded-full`) onto engineering badges and filter tabs.",
+      "Don't replace `Big Shoulders`, `Finlandica Headline`, `Blueprint Mono`, or `Iosevka Charon Mono` with generic system UI sans/mono stacks or external icon-font packages.",
+      "Don't omit `prefers-reduced-motion: reduce` overrides or `cubic-bezier(0.16, 1, 0.3, 1)` settle timing on trace pulses and state transitions.",
+      "Don't strip honest engineering disclosures (`batch-recommended` single-call overhead, `Verified` vs `Scaffolded` status distinctions) or hardcode inline hex colors outside `:root` CSS custom properties."
+    ]
+  }
+}
