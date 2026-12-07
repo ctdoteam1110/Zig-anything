@@ -5,7 +5,14 @@ import { defineConfig, type Plugin, type ResolvedConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { LOCALES, type LocaleInfo } from './src/i18n/types';
-import { LOCALE_SEO, RELEASE_URL, REPO_URL, SITE_BASE_URL, type LocaleSeoMeta } from './src/i18n/meta';
+import {
+  LOCALE_SEO,
+  OG_IMAGE_VERSION,
+  RELEASE_URL,
+  REPO_URL,
+  SITE_BASE_URL,
+  type LocaleSeoMeta,
+} from './src/i18n/meta';
 
 const LASTMOD_DATE = '2026-12-07';
 
@@ -27,7 +34,7 @@ function localeCanonical(item: LocaleInfo): string {
 
 function buildJsonLd(item: LocaleInfo, seo: LocaleSeoMeta): string {
   const canonical = localeCanonical(item);
-  const ogImageUrl = `${SITE_BASE_URL}${item.ogImage}`;
+  const ogImageUrl = `${SITE_BASE_URL}${item.ogImage}?v=${OG_IMAGE_VERSION}`;
 
   const breadcrumbItems = item.pathSegment
     ? [
@@ -293,7 +300,7 @@ function emitLocaleHtmlPages(): Plugin {
         const seo = LOCALE_SEO[item.code];
         const prefix = item.pathSegment ? '../' : './';
         const canonical = localeCanonical(item);
-        const ogImageUrl = `${SITE_BASE_URL}${item.ogImage}`;
+        const ogImageUrl = `${SITE_BASE_URL}${item.ogImage}?v=${OG_IMAGE_VERSION}`;
         const alternateOgLocales = LOCALES.filter((other) => other.code !== item.code)
           .map((other) => `    <meta property="og:locale:alternate" content="${other.ogLocale}" />`)
           .join('\n');

@@ -1,5 +1,5 @@
 import { LOCALES, type Locale, type LocaleInfo, type Messages } from './types';
-import { LOCALE_SEO, SITE_BASE_URL } from './meta';
+import { LOCALE_SEO, OG_IMAGE_VERSION, SITE_BASE_URL } from './meta';
 import { en } from './en';
 
 const STORAGE_KEY = 'zig-anything-lang';
@@ -138,7 +138,7 @@ export function applyDocumentMeta(locale: Locale, messages: Messages): void {
   const info = getLocaleInfo(locale);
   const seo = LOCALE_SEO[locale];
   const canonical = `${SITE_BASE_URL}${info.pathSegment ? `${info.pathSegment}/` : ''}`;
-  const ogImageUrl = `${SITE_BASE_URL}${info.ogImage}`;
+  const ogImageUrl = `${SITE_BASE_URL}${info.ogImage}?v=${OG_IMAGE_VERSION}`;
 
   document.documentElement.lang = info.htmlLang;
   document.title = messages.metaTitle;

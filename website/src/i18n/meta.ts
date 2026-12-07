@@ -3,6 +3,7 @@ import type { Locale } from './types';
 export const SITE_BASE_URL = 'https://ctdoteam1110.github.io/Zig-anything/';
 export const REPO_URL = 'https://github.com/ctdoteam1110/Zig-anything';
 export const RELEASE_URL = 'https://github.com/ctdoteam1110/Zig-anything/releases/tag/v0.1.0';
+export const OG_IMAGE_VERSION = '2';
 
 export interface LocaleFaqItem {
   question: string;

@@ -76,10 +76,9 @@ LOCALE_CARDS = [
     {
         "code": "en",
         "html_lang": "en",
-        "badge": "EN · DWG ZA-0.16.0",
-        "eyebrow": "PURE ZIG 0.16.0 // WASM & C-ABI LOCAL VERIFICATION HARNESS",
-        "line1": "PORT TO ZIG.",
-        "line2": "PROVE BEHAVIOR MATCHES.",
+        "badge": "EN",
+        "eyebrow": "LOCAL VERIFICATION HARNESS // WASM & C-ABI BRIDGES",
+        "tagline": "Port to Zig. Prove Behavior Matches.",
         "subtitle": "Port TypeScript, Python, or C functions with your coding agent — locked to SHA-256 recordings and verified by 14 anti-cheat checks.",
         "steps": [
             ("01", "Original Code"),
@@ -95,15 +94,13 @@ LOCALE_CARDS = [
             ("0", "Cargo / Telemetry", "#e9a82a"),
         ],
         "url_suffix": "",
-        "headline_size": "70px",
     },
     {
         "code": "vi",
         "html_lang": "vi",
-        "badge": "VI · DWG ZA-0.16.0",
-        "eyebrow": "THUẦN ZIG 0.16.0 // KIỂM CHỨNG CỤC BỘ WASM & C-ABI",
-        "line1": "PORT SANG ZIG.",
-        "line2": "CHỨNG MINH HÀNH VI KHỚP.",
+        "badge": "VI",
+        "eyebrow": "KIỂM CHỨNG HÀNH VI CỤC BỘ // BRIDGE WASM & C-ABI",
+        "tagline": "Chuyển sang Zig. Chứng minh hành vi khớp.",
         "subtitle": "Chuyển mã nguồn TypeScript, Python hoặc C sang Zig 0.16+ cùng coding agent — khóa bản ghi SHA-256 và kiểm soát qua 14 chốt chống gian lận.",
         "steps": [
             ("01", "Mã gốc"),
@@ -119,15 +116,13 @@ LOCALE_CARDS = [
             ("0", "Cargo / Telemetry", "#e9a82a"),
         ],
         "url_suffix": "vi/",
-        "headline_size": "62px",
     },
     {
         "code": "ja",
         "html_lang": "ja",
-        "badge": "JA · DWG ZA-0.16.0",
-        "eyebrow": "純粋 ZIG 0.16.0 // WASM & C-ABI ローカル挙動検証ハーネス",
-        "line1": "ZIGへ移植。",
-        "line2": "挙動の一致を証明。",
+        "badge": "JA",
+        "eyebrow": "ローカル挙動検証ハーネス // WASM & C-ABI ブリッジ",
+        "tagline": "Zigへ移植。挙動の一致を証明。",
         "subtitle": "TypeScript・Python・Cの既存コードをコーディングエージェントとZig 0.16+へ移植。SHA-256記録ロックと14項目不正防止ゲートで一致を証明。",
         "steps": [
             ("01", "元のコード"),
@@ -143,15 +138,13 @@ LOCALE_CARDS = [
             ("0", "Cargo / 外部送信", "#e9a82a"),
         ],
         "url_suffix": "ja/",
-        "headline_size": "56px",
     },
     {
         "code": "ko",
         "html_lang": "ko",
-        "badge": "KO · DWG ZA-0.16.0",
-        "eyebrow": "순수 ZIG 0.16.0 // WASM & C-ABI 로컬 동작 검증 하네스",
-        "line1": "ZIG로 이식.",
-        "line2": "동작 일치를 증명.",
+        "badge": "KO",
+        "eyebrow": "로컬 동작 일치 검증 하네스 // WASM & C-ABI 브리지",
+        "tagline": "Zig로 이식. 동작 일치를 증명.",
         "subtitle": "코딩 에이전트와 함께 TypeScript·Python·C 코드를 Zig 0.16+로 이식하고 SHA-256 원본 잠금과 14단계 편법 방지 게이트로 동작 일치를 검증합니다.",
         "steps": [
             ("01", "원본 코드"),
@@ -167,15 +160,13 @@ LOCALE_CARDS = [
             ("0", "Cargo / 텔레메트리", "#e9a82a"),
         ],
         "url_suffix": "ko/",
-        "headline_size": "56px",
     },
     {
         "code": "zh",
         "html_lang": "zh-CN",
-        "badge": "ZH · DWG ZA-0.16.0",
-        "eyebrow": "纯 ZIG 0.16.0 // WASM & C-ABI 本地行为等价验证框架",
-        "line1": "迁移至 ZIG。",
-        "line2": "证明行为完全一致。",
+        "badge": "ZH",
+        "eyebrow": "本地行为等价验证框架 // WASM & C-ABI 桥接",
+        "tagline": "迁移至 Zig。证明行为完全一致。",
         "subtitle": "借助编程 Agent 将 TypeScript、Python 或 C 迁移至纯 Zig 0.16+，基于 SHA-256 原始录制锁定与 14 项防作弊门禁确保本地行为一致。",
         "steps": [
             ("01", "原始代码"),
@@ -191,7 +182,6 @@ LOCALE_CARDS = [
             ("0", "Cargo / 遥测", "#e9a82a"),
         ],
         "url_suffix": "zh/",
-        "headline_size": "56px",
     },
 ]
 
@@ -232,11 +222,6 @@ def render_og_html(
             "</div>"
         )
 
-    headline_font = (
-        '"Big Shoulders", "Be Vietnam Pro", sans-serif'
-        if card["code"] in ("en", "vi")
-        else '"Finlandica Headline", "Hiragino Sans", "Yu Gothic UI", "Malgun Gothic", "Microsoft YaHei UI", sans-serif'
-    )
     body_font = {
         "en": '"Finlandica Headline", system-ui, sans-serif',
         "vi": '"Be Vietnam Pro", "Finlandica Headline", system-ui, sans-serif',
@@ -324,7 +309,7 @@ html, body {{
 }}
 
 .header {{
-  height: 76px;
+  height: 64px;
   background: #07273b;
   border-bottom: 1.5px solid rgba(232,239,245,0.80);
   display: flex;
@@ -335,11 +320,11 @@ html, body {{
 .brand-group {{
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
 }}
 .brand-logo {{
-  width: 46px;
-  height: 46px;
+  width: 40px;
+  height: 40px;
   border: 1.5px solid rgba(232,239,245,0.75);
   background: #09283b;
   display: flex;
@@ -352,20 +337,20 @@ html, body {{
   position: absolute;
   top: 4px;
   right: 4px;
-  width: 5px;
-  height: 5px;
+  width: 4px;
+  height: 4px;
   background: #e9a82a;
 }}
-.wordmark {{
+.dwg-code {{
   font-family: "Blueprint Mono", monospace;
-  font-size: 23px;
+  font-size: 15px;
   font-weight: 600;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.06em;
   color: #e8eff5;
 }}
 .dwg-divider {{
   width: 1px;
-  height: 24px;
+  height: 20px;
   background: rgba(207,224,238,0.4);
 }}
 .dwg-id {{
@@ -377,41 +362,41 @@ html, body {{
 .header-right {{
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
+}}
+.release-tag {{
+  font-family: "Blueprint Mono", monospace;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  color: #cfe0ee;
 }}
 .locale-pill {{
   font-family: "Blueprint Mono", monospace;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  padding: 6px 12px;
+  letter-spacing: 0.10em;
+  padding: 5px 12px;
   border: 1.5px solid #e9a82a;
   background: #061a2d;
   color: #e9a82a;
 }}
-.seal-wrap {{
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  overflow: hidden;
-  border: 1px solid rgba(233,168,42,0.55);
-  background: #07273b;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}}
-.seal-wrap img {{
-  width: 64px;
-  height: 64px;
-  object-fit: cover;
-}}
 
 .hero-main {{
   flex: 1;
-  padding: 28px 34px 22px;
+  padding: 24px 34px 20px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+}}
+.hero-top {{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+}}
+.hero-copy {{
+  flex: 1;
+  min-width: 0;
 }}
 .eyebrow {{
   display: inline-flex;
@@ -421,8 +406,8 @@ html, body {{
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.08em;
-  color: #7dd3fc;
-  margin-bottom: 12px;
+  color: #9eb9d0;
+  margin-bottom: 8px;
 }}
 .eyebrow-dot {{
   width: 8px;
@@ -430,27 +415,53 @@ html, body {{
   background: #e9a82a;
 }}
 h1 {{
-  font-family: {headline_font};
+  font-family: "Big Shoulders", sans-serif;
   font-weight: 700;
-  font-size: {card['headline_size']};
-  line-height: 1.03;
-  letter-spacing: {"0.015em" if card["code"] in ("en", "vi") else "0.01em"};
-  margin-bottom: 14px;
+  font-size: 102px;
+  line-height: 0.94;
+  letter-spacing: 0.025em;
+  margin-bottom: 10px;
+  white-space: nowrap;
 }}
-.h1-line1 {{ color: #e8eff5; display: block; }}
-.h1-line2 {{ color: #e9a82a; display: block; }}
+.brand-zig {{ color: #e9a82a; }}
+.brand-anything {{ color: #e8eff5; }}
+.tagline {{
+  font-size: 27px;
+  font-weight: 600;
+  line-height: 1.24;
+  color: #7dd3fc;
+  margin-bottom: 10px;
+}}
 .subtitle {{
-  font-size: 20px;
+  font-size: 17.5px;
   line-height: 1.42;
   color: #cfe0ee;
-  max-width: 1040px;
+  max-width: 880px;
+}}
+.hero-seal {{
+  flex: 0 0 auto;
+  width: 126px;
+  height: 126px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1.5px solid rgba(233,168,42,0.72);
+  background: #07273b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 0 6px rgba(7,39,59,0.55);
+}}
+.hero-seal img {{
+  width: 142px;
+  height: 142px;
+  object-fit: cover;
 }}
 
 .pipeline {{
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-top: 16px;
+  margin-top: 14px;
 }}
 .step {{
   flex: 1;
@@ -494,7 +505,7 @@ h1 {{
 }}
 
 .title-block {{
-  height: 92px;
+  height: 88px;
   background: #072238;
   border-top: 1.5px solid rgba(232,239,245,0.80);
   display: grid;
@@ -563,28 +574,29 @@ h1 {{
       <header class="header">
         <div class="brand-group">
           <div class="brand-logo">
-            <svg viewBox="0 0 64 54" width="30" height="25" fill="none">{logo_svg_inner}</svg>
+            <svg viewBox="0 0 64 54" width="26" height="22" fill="none">{logo_svg_inner}</svg>
           </div>
-          <span class="wordmark">zig-anything</span>
+          <span class="dwg-code">DWG ZA-0.16.0</span>
           <span class="dwg-divider"></span>
-          <span class="dwg-id">MIT · RELEASE v0.1.0</span>
+          <span class="dwg-id">PURE ZIG 0.16.0 · ZERO CARGO</span>
         </div>
         <div class="header-right">
+          <span class="release-tag">MIT · RELEASE v0.1.0</span>
           <div class="locale-pill">{html.escape(card['badge'])}</div>
-          <div class="seal-wrap">
-            <img src="data:image/png;base64,{seal_b64}" alt="14/14 Verified" />
-          </div>
         </div>
       </header>
 
       <main class="hero-main">
-        <div>
-          <div class="eyebrow"><span class="eyebrow-dot"></span><span>{html.escape(card['eyebrow'])}</span></div>
-          <h1>
-            <span class="h1-line1">{html.escape(card['line1'])}</span>
-            <span class="h1-line2">{html.escape(card['line2'])}</span>
-          </h1>
-          <p class="subtitle">{html.escape(card['subtitle'])}</p>
+        <div class="hero-top">
+          <div class="hero-copy">
+            <div class="eyebrow"><span class="eyebrow-dot"></span><span>{html.escape(card['eyebrow'])}</span></div>
+            <h1><span class="brand-zig">ZIG</span> <span class="brand-anything">ANYTHING</span></h1>
+            <p class="tagline">{html.escape(card['tagline'])}</p>
+            <p class="subtitle">{html.escape(card['subtitle'])}</p>
+          </div>
+          <div class="hero-seal">
+            <img src="data:image/png;base64,{seal_b64}" alt="14/14 Verified" />
+          </div>
         </div>
 
         <div class="pipeline">
