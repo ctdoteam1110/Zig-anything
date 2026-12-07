@@ -74,6 +74,14 @@ pub fn runGo(arena: std.mem.Allocator, io: std.Io, opts: GoOptions) !GoResult {
         \\3. Run `zig-anything gate {s}` until all 14 checks pass.
         \\4. Re-run `zig-anything go` to benchmark and enable.
         \\
+        \\## Zig Safety & Architecture Checklist
+        \\
+        \\- **Memory safety**: Prefer the passed request `allocator` (`ArenaAllocator`) and place `defer`/`errdefer` immediately below any manual allocation; test with `std.testing.allocator` (`DebugAllocator`) plus `zig-anything fuzz` / sanitizers (`-Dsanitize-c=full`, `-Dsanitize-thread=true`).
+        \\- **Version & stdlib stability**: Keep Zig pinned (`0.16.0` in `.zigversion`) and isolate volatile stdlib helpers behind a thin internal wrapper.
+        \\- **Ecosystem**: Wrap mature C/C++ libraries (SQLite, OpenSSL, zlib, libcurl, libuv) via `@cImport` (`// SAFETY:`) and `build.zig` instead of clean-room rewrites.
+        \\- **Concurrency**: Use `std.Io.Threaded` + `std.Io.Queue` for worker pools, or `std.Io.Uring` (`io_uring`) / wrapped `libuv` for high-concurrency I/O.
+        \\- **Polymorphism**: Use `comptime` duck-typing (`anytype` + `@hasDecl`) for generics and tagged unions (`union(enum)`) or `{{ ptr: *anyopaque, vtable: *const VTable }}` for runtime dispatch.
+        \\
     , .{ pick_fn, pick_unit, br.pkg_dir, br.pkg_dir, br.pkg_dir, br.pkg_dir });
     if (rl.rules.items.len > 0) {
         try task_aw.writer.writeAll("\n## Rules to follow\n\n");

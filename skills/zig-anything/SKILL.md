@@ -12,6 +12,7 @@ description: Port or migrate TypeScript/JavaScript, Python, C, Go, Ruby, Java, K
 - **Zig is missing or `< 0.16.0` on this machine**: read [install-zig.md](install-zig.md) (or the full cross-OS [`zig-install` skill](../zig-install/SKILL.md)) and install `0.16.0+` before running any build or port.
 - **Whole app to a pure Zig binary or library** (keeping the original only as reference): read [whole-app.md](whole-app.md) first and follow it end to end (`analyze --whole-app` -> ADR interview -> `app record` -> `app front-door` -> unit-by-unit `app wire` -> `obligations --check` -> `app lift`).
 - **Brand new Zig CLI app with no existing codebase**: read [new-app.md](new-app.md) first (`new` -> `SPEC.md` + `spec/cases/*.toml` -> user `spec approve` -> `spec check`).
+- **Memory safety, Zig version pinning, C-interop, concurrency, and polymorphism patterns**: read [zig-engineering.md](zig-engineering.md) (practical mitigations where Zig 0.16 differs from Rust).
 - **Language-specific porting rules & Zig 0.16 type maps**: before editing `src/port.zig`, read the matching file in [languages/](languages/):
   [typescript.md](languages/typescript.md), [python.md](languages/python.md), [c.md](languages/c.md),
   [go.md](languages/go.md), [ruby.md](languages/ruby.md), [java.md](languages/java.md),
@@ -116,8 +117,14 @@ Before coding `src/port.zig`:
    - Match host error types using Zig error unions `!T`: return `error.RangeError`, `error.ValueError`, `error.TypeError`, `error.ZeroDivisionError`, `error.KeyError`, etc. (`ffi.zig` converts `@errorName(err)` to host `{"err":{"type":...,"message":...}}`). Never `@panic` where the original throws or returns an error.
    - Watch string units: JS & Java index **UTF-16 code units**, Python indexes **Unicode codepoints**, Zig slices index **UTF-8 bytes**.
    - Watch integer division/modulo: Python/Ruby `//` and `%` use **floor** semantics (`@divFloor`, `@mod`); JS/C `/` and `%` use **truncation** toward zero (`@divTrunc`, `@rem`).
-4. **Add real Zig `test` blocks** inside `src/port.zig` using `std.testing.allocator` (verifying leak freedom too).
-5. **Respect anti-cheat invariants** enforced by `gate`:
+4. **Add real Zig `test` blocks** inside `src/port.zig` using `std.testing.allocator` (`DebugAllocator`, catching leaks & double-frees automatically; avoid `page_allocator`/`c_allocator` in tests).
+5. **Apply Zig 0.16 engineering guardrails (vs Rust)** — see [zig-engineering.md](zig-engineering.md):
+   - **Memory safety**: Prefer request/task `ArenaAllocator` (`allocator` param) and place `defer` / `errdefer` immediately under allocations; fuzz (`zig-anything fuzz` / `zig build test --fuzz`) and run sanitizers (`-Dsanitize-c=full`, `-Dsanitize-thread=true`) on complex parsers/concurrency.
+   - **Version stability**: Keep Zig pinned (`0.16.0` in `.zigversion` / `mise.toml` / CI via `zvm` or `mise`) and wrap volatile stdlib APIs behind `src/compat.zig` (or `src/fs_util.zig`).
+   - **Ecosystem gaps**: Wrap mature C/C++ libraries (`SQLite`, `OpenSSL`, `zlib`, `libcurl`, `libuv`, `pcre2`) via `@cImport` (`// SAFETY:`) and `build.zig` rather than rewriting them.
+   - **Async / concurrency**: Use `std.Io.Threaded` + `std.Io.Queue` + `std.Io.Group` for worker pools, or `std.Io.Evented` (`io_uring` / `kqueue`) / wrapped `libuv` for high-concurrency I/O.
+   - **Polymorphism (no traits)**: Use `comptime` duck-typing (`anytype` + `@hasDecl`) for generics, `union(enum)` for closed variants, and `{ ptr: *anyopaque, vtable: *const VTable }` (`Allocator` pattern) for runtime dispatch.
+6. **Respect anti-cheat invariants** enforced by `gate`:
    - Never hardcode recorded case values (`// recorded-literal: <why>` allows at most 2 intentional constants).
    - Never use `@ptrFromInt`, `@ptrCast`, `@cImport`, or inline `asm` unless genuinely needed and annotated on the same line with `// SAFETY: <why>`.
    - Never reference `std.process`, `std.DynLib`, `cases.jsonl`, `known-diffs.jsonl`, `recorded-from.json`, `@embedFile("..")`, or `@import("..")` inside `src/*.zig` (except generated `ffi.zig`).

@@ -110,7 +110,9 @@ export PATH="$HOME/.local/bin:$PATH"
 zig version
 ```
 
-## Final Check
+## Final Check & Version Pinning (`zvm` / `mise` / `asdf`)
+
+Pre-1.0 Zig versions (`0.14`, `0.15`, `0.16`) change stdlib APIs across minor releases. Pin `0.16.0` in `.zigversion` / `mise.toml` (or switch via `zvm install 0.16.0 && zvm use 0.16.0`, `mise use zig@0.16.0`, `asdf set zig 0.16.0`).
 
 After installing on any OS, verify both Zig and `zig cc`, then run `zig-anything doctor`:
 

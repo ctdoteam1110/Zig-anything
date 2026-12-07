@@ -287,9 +287,13 @@ export PATH="$HOME/.local/bin:$PATH"
 zig version
 ```
 
-### Option B: Modern version / package managers (verify `>= 0.16.0` after!)
+### Option B: Modern version / package managers (pin exact `0.16.0`!)
 
-- **mise**: `mise use -g zig@0.16.0`
+Pre-1.0 Zig releases (`0.14`, `0.15`, `0.16`) change stdlib APIs frequently. Pin `0.16.0` in `.zigversion`, `mise.toml`, or `.tool-versions` (and CI `mlugg/setup-zig@v2`) so upgrades never break teammates silently:
+
+- **zvm**: `zvm install 0.16.0 && zvm use 0.16.0`
+- **mise**: `mise use -g zig@0.16.0` (or commit `mise.toml`)
+- **asdf**: `asdf plugin add zig && asdf install zig 0.16.0 && asdf set zig 0.16.0`
 - **Arch Linux**: `sudo pacman -Syu zig`
 - **Nix**: `nix profile install nixpkgs#zig`
 - **Snap**: `sudo snap install zig --classic --beta`

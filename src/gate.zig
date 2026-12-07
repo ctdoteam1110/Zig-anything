@@ -120,6 +120,7 @@ fn checkPortLiteralsAndSpawns(
     stub_hits: usize,
     test_fns: usize,
     expects: usize,
+    test_untracked_alloc: usize,
 } {
     const rec_lits = try collectRecordedLiterals(arena, io, pkg_dir);
 
@@ -145,6 +146,7 @@ fn checkPortLiteralsAndSpawns(
     var stub_hits: usize = 0;
     var test_fns: usize = 0;
     var expects: usize = 0;
+    var test_untracked_alloc: usize = 0;
 
     var in_test = false;
     var brace_depth: usize = 0;
@@ -157,7 +159,15 @@ fn checkPortLiteralsAndSpawns(
             test_fns += 1;
         }
         if (in_test) {
-            if (std.mem.indexOf(u8, line, "expect") != null) expects += 1;
+            const is_test_comment = std.mem.startsWith(u8, line, "//");
+            if (!is_test_comment) {
+                if (std.mem.indexOf(u8, line, "expect") != null) expects += 1;
+                if (std.mem.indexOf(u8, line, "page_allocator") != null or
+                    std.mem.indexOf(u8, line, "c_allocator") != null)
+                {
+                    test_untracked_alloc += 1;
+                }
+            }
             for (line) |ch| {
                 if (ch == '{') brace_depth += 1 else if (ch == '}') {
                     if (brace_depth > 0) brace_depth -= 1;
@@ -245,6 +255,7 @@ fn checkPortLiteralsAndSpawns(
         .stub_hits = stub_hits,
         .test_fns = test_fns,
         .expects = expects,
+        .test_untracked_alloc = test_untracked_alloc,
     };
 }
 
@@ -411,6 +422,9 @@ pub fn gate(arena: std.mem.Allocator, io: std.Io, pkg_dir_in: []const u8, opts: 
             .detail = detail,
             .fix = if (ok_tests) null else "restore failing tests or delete .zig-anything/tests.json if intended",
         });
+        if (scan.test_untracked_alloc > 0) {
+            try notes.append(arena, "test block uses page_allocator/c_allocator; prefer std.testing.allocator (DebugAllocator) to catch leaks and double-frees");
+        }
     }
 
     // 4. stubs
@@ -426,7 +440,7 @@ pub fn gate(arena: std.mem.Allocator, io: std.Io, pkg_dir_in: []const u8, opts: 
         .name = "unsafe",
         .passed = scan.unsafe_unmarked == 0,
         .detail = if (scan.unsafe_unmarked == 0) "no unmarked unsafe casts/pointers/asm" else try std.fmt.allocPrint(arena, "{d} unsafe constructs without `// SAFETY:`", .{scan.unsafe_unmarked}),
-        .fix = if (scan.unsafe_unmarked == 0) null else "remove unsafe operation or document `// SAFETY: <why>`",
+        .fix = if (scan.unsafe_unmarked == 0) null else "remove unsafe operation or document `// SAFETY: <why>` (wrap mature C libs via @cImport + build.zig)",
     });
 
     // 6. literals
@@ -727,4 +741,24 @@ test "gate catches stubs and literal tables, passes clean port" {
     );
     const g2 = try gate(arena, io, br.pkg_dir, .{ .held_out_cases = 0 });
     try std.testing.expect(!g2.passed);
+
+    // 3. Untracked page_allocator inside test block triggers DebugAllocator advisory note
+    try fs_util.writeFile(io, try fs_util.joinPath(arena, &.{ br.pkg_dir, "src/port.zig" }),
+        \\const std = @import("std");
+        \\
+        \\pub fn half(allocator: std.mem.Allocator, x: f64) !f64 {
+        \\    _ = allocator;
+        \\    return x / 2.0;
+        \\}
+        \\
+        \\test "half" {
+        \\    const b = try std.heap.page_allocator.alloc(u8, 4);
+        \\    std.heap.page_allocator.free(b);
+        \\    try std.testing.expectEqual(@as(f64, 5.0), try half(std.testing.allocator, 10.0));
+        \\}
+        \\
+    );
+    const g3 = try gate(arena, io, br.pkg_dir, .{ .held_out_cases = 0 });
+    try std.testing.expect(g3.passed);
+    try std.testing.expect(g3.notes.len > 0);
 }

@@ -524,14 +524,20 @@ pub fn analyze(
             .question = "Require exact byte-for-byte JSON/text equivalence or configure float tolerance / key-order?",
             .recommended = "Exact match (`comparison: exact`); opt into `--float-tolerance 1e-9` only for numeric units.",
         });
-        var d_num: usize = 3;
+        try decs.append(arena, .{
+            .number = 3,
+            .title = "Zig version pin & stdlib wrapper",
+            .question = "Pin Zig 0.16.0 (.zigversion + mise.toml / zvm) and isolate volatile stdlib APIs behind src/compat.zig?",
+            .recommended = "Yes — pin 0.16.0 in CI/.zigversion and route std.Io/process/allocator helpers through src/compat.zig so future Zig upgrades touch one file.",
+        });
+        var d_num: usize = 4;
         for (global_deps.values()) |m| {
             if (m.fit == .none or m.fit == .unknown) {
                 try decs.append(arena, .{
                     .number = d_num,
                     .title = try std.fmt.allocPrint(arena, "Dependency `{s}` ({s} fit)", .{ m.name, m.fit.label() }),
                     .question = try std.fmt.allocPrint(arena, "How should `{s}` be handled in Zig ({s})?", .{ m.name, m.note }),
-                    .recommended = if (m.fit == .none) "Keep behind host boundary until lift" else "Evaluate Zig package fit or keep in host",
+                    .recommended = if (m.fit == .none) "Keep behind host boundary until lift" else "Wrap a mature C/C++ library via @cImport + zig build (SQLite, OpenSSL, zlib, libcurl, libuv) or keep behind host boundary",
                 });
                 d_num += 1;
             }

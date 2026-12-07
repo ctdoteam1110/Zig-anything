@@ -11,7 +11,7 @@ Artifacts under `<repo>/zig/`:
 - `zig/HANDOFF.md` — Cross-session resume pointer at each checkpoint.
 - `zig/research/<topic>.md` — Primary-source research notes on external deps and high-risk modules.
 - `zig/app-cases/` — Recorded whole-app CLI/HTTP contract (`zig-anything.app.json`, cases, fixtures).
-- `zig/app/` — Native Zig front-door package (`build.zig`, `src/main.zig`, `src/units/`).
+- `zig/app/` — Native Zig front-door package (`.zigversion`, `build.zig`, `src/main.zig`, `src/compat.zig`, `src/units/`).
 - `zig/<unit>-zig/` — Individually gated unit packages.
 
 ---
@@ -47,7 +47,8 @@ Cover these seed branches:
 - **Scope**: Port all active commands/routes, retire dead features, or mark `keep` boundaries.
 - **Equivalence bar**: Exact stdout/stderr/body parity vs normalized noise (`values` timestamps/IDs, `order` map/concurrent output, float precision `--float-tolerance` such as `1e-9`), exit codes, HTTP headers/status codes.
 - **Compatibility**: Config files, environment variables, wire/on-disk formats, CLI flags, SQL schemas.
-- **Dependencies -> Zig stdlib / ecosystem**: How each external dependency in `analyze` maps (`std.json`, `std.http`, `std.crypto`, SQLite C-ABI via `zig cc`, etc.). Never silently invent an incompatible custom replacement for fit `none` or `unknown`; surface options in the interview.
+- **Dependencies -> Zig stdlib / C-interop**: How each external dependency in `analyze` maps (`std.json`, `std.http`, `std.crypto`, or mature C/C++ libs like SQLite, OpenSSL, zlib, libcurl, libuv linked via `@cImport` + `build.zig`). Never silently invent an incompatible custom replacement for fit `none` or `unknown`; surface C-interop vs host options in the interview.
+- **Zig version pinning, concurrency & polymorphism**: Pin `0.16.0` (`.zigversion` / `mise.toml` / `zvm`), route volatile stdlib calls through `src/compat.zig`, use `std.Io.Threaded`+`Queue` or `io_uring`/`libuv` instead of Tokio, and choose `comptime` / `union(enum)` / `ptr+vtable` instead of traits (see [zig-engineering.md](zig-engineering.md)).
 - **Targets & Build**: OS/CPU targets (`x86_64-linux`, `aarch64-macos`, `x86_64-windows`, ReleaseFast vs ReleaseSmall), minimum Zig `0.16.0+`.
 - **Checkpoints & Cutover**: Pause cadence (default: end of each wave) and cutover strategy (shadow/parallel vs switch once `fallback == 0%`).
 

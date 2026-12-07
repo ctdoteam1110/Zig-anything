@@ -71,18 +71,24 @@ pub fn newApp(arena: std.mem.Allocator, io: std.Io, dir: []const u8, name_opt: ?
 
     const main_zig = try std.fmt.allocPrint(arena,
         \\const std = @import("std");
+        \\const compat = @import("compat.zig");
         \\
         \\pub fn main(init: std.process.Init) !u8 {{
-        \\    try std.Io.File.stderr().writeStreamingAll(init.io, "{s}: not written yet, see spec/SPEC.md\n");
+        \\    try compat.writeStderr(init.io, "{s}: not written yet, see spec/SPEC.md\n");
         \\    return 1;
         \\}}
         \\
         \\test "starter" {{
-        \\    try std.testing.expect(true);
+        \\    var arena_state = compat.initArena(std.testing.allocator);
+        \\    defer arena_state.deinit();
+        \\    const buf = try arena_state.allocator().alloc(u8, 4);
+        \\    try std.testing.expectEqual(@as(usize, 4), buf.len);
         \\}}
         \\
     , .{name});
     try fs_util.writeFileAtomic(arena, io, try fs_util.joinPath(arena, &.{ dir, "src/main.zig" }), main_zig);
+    try fs_util.writeFileAtomic(arena, io, try fs_util.joinPath(arena, &.{ dir, "src/compat.zig" }), try codegen.generateCompatZig(arena));
+    try fs_util.writeFileAtomic(arena, io, try fs_util.joinPath(arena, &.{ dir, ".zigversion" }), try codegen.generateZigVersion(arena));
     try fs_util.writeFileAtomic(arena, io, try fs_util.joinPath(arena, &.{ dir, ".gitignore" }), "/zig-out\n/.zig-cache\n");
 
     const spec_md = try std.fmt.allocPrint(arena,
@@ -139,7 +145,7 @@ pub fn newApp(arena: std.mem.Allocator, io: std.Io, dir: []const u8, name_opt: ?
     return .{
         .dir = dir,
         .name = name,
-        .files = &.{ "build.zig", "build.zig.zon", "src/main.zig", SPEC_MD, RULES_MD, "spec/cases/hello.toml", "spec/cases/hello.stdout" },
+        .files = &.{ ".zigversion", "build.zig", "build.zig.zon", "src/main.zig", "src/compat.zig", SPEC_MD, RULES_MD, "spec/cases/hello.toml", "spec/cases/hello.stdout" },
     };
 }
 

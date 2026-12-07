@@ -241,6 +241,7 @@ fn writeFrontDoorSources(arena: std.mem.Allocator, io: std.Io, app_dir: []const 
 
     const build_zig = try std.fmt.allocPrint(arena,
         \\const std = @import("std");
+        \\
         \\pub fn build(b: *std.Build) void {{
         \\    const target = b.standardTargetOptions(.{{}});
         \\    const optimize = b.standardOptimizeOption(.{{}});
@@ -253,14 +254,30 @@ fn writeFrontDoorSources(arena: std.mem.Allocator, io: std.Io, app_dir: []const 
         \\        }}),
         \\    }});
         \\    b.installArtifact(exe);
+        \\
+        \\    const tests = b.addTest(.{{ .root_module = exe.root_module }});
+        \\    const run_tests = b.addRunArtifact(tests);
+        \\    const test_step = b.step("test", "Run front-door tests");
+        \\    test_step.dependOn(&run_tests.step);
         \\}}
         \\
     , .{bin_name});
     try fs_util.writeFileAtomic(arena, io, try fs_util.joinPath(arena, &.{ app_dir, "build.zig" }), build_zig);
 
+    const codegen = @import("codegen.zig");
+    const compat_path = try fs_util.joinPath(arena, &.{ app_dir, "src/compat.zig" });
+    if (!fs_util.fileExists(io, compat_path)) {
+        try fs_util.writeFileAtomic(arena, io, compat_path, try codegen.generateCompatZig(arena));
+    }
+    const zigver_path = try fs_util.joinPath(arena, &.{ app_dir, ".zigversion" });
+    if (!fs_util.fileExists(io, zigver_path)) {
+        try fs_util.writeFileAtomic(arena, io, zigver_path, try codegen.generateZigVersion(arena));
+    }
+
     var main_aw: std.Io.Writer.Allocating = .init(arena);
     try main_aw.writer.writeAll(
         \\const std = @import("std");
+        \\const compat = @import("compat.zig");
         \\
         \\pub fn main(init: std.process.Init) !u8 {
         \\    const gpa = init.gpa;
@@ -302,8 +319,8 @@ fn writeFrontDoorSources(arena: std.mem.Allocator, io: std.Io, app_dir: []const 
         try main_aw.writer.writeAll(
             \\    for (argv[1..]) |a| try child_argv.append(arena, a);
             \\    const res = try std.process.run(gpa, init.io, .{ .argv = child_argv.items, .environ_map = init.environ_map });
-            \\    try std.Io.File.stdout().writeStreamingAll(init.io, res.stdout);
-            \\    try std.Io.File.stderr().writeStreamingAll(init.io, res.stderr);
+            \\    try compat.writeStdout(init.io, res.stdout);
+            \\    try compat.writeStderr(init.io, res.stderr);
             \\    return switch (res.term) {
             \\        .exited => |c| c,
             \\        else => 1,
@@ -314,18 +331,28 @@ fn writeFrontDoorSources(arena: std.mem.Allocator, io: std.Io, app_dir: []const 
         try main_aw.writer.writeAll(
             \\    _ = gpa;
             \\    _ = sub;
-            \\    try std.Io.File.stdout().writeStreamingAll(init.io, "Pure Zig lifted binary\n");
+            \\    try compat.writeStdout(init.io, "Pure Zig lifted binary\n");
             \\    return 0;
             \\
         );
     }
-    try main_aw.writer.writeAll("}\n");
+    try main_aw.writer.writeAll(
+        \\}
+        \\
+        \\test "front door smoke test" {
+        \\    var arena_state = compat.initArena(std.testing.allocator);
+        \\    defer arena_state.deinit();
+        \\    const buf = try arena_state.allocator().alloc(u8, 4);
+        \\    try std.testing.expectEqual(@as(usize, 4), buf.len);
+        \\}
+        \\
+    );
 
     try fs_util.writeFileAtomic(arena, io, try fs_util.joinPath(arena, &.{ app_dir, "src/main.zig" }), main_aw.written());
 
     const zon_path = try fs_util.joinPath(arena, &.{ app_dir, "build.zig.zon" });
     if (!fs_util.fileExists(io, zon_path)) {
-        try fs_util.writeFileAtomic(arena, io, zon_path, try @import("codegen.zig").generateBuildZigZon(arena, "zig_app", null));
+        try fs_util.writeFileAtomic(arena, io, zon_path, try codegen.generateBuildZigZon(arena, "zig_app", null));
         var probe = fs_util.runProcess(arena, io, &.{ "zig", "build" }, app_dir, null) catch null;
         if (probe) |*r| {
             defer r.deinit(arena);
@@ -334,7 +361,7 @@ fn writeFrontDoorSources(arena: std.mem.Allocator, io: std.Io, app_dir: []const 
                     const rest = r.stderr[idx + 17 ..];
                     var end: usize = 0;
                     while (end < rest.len and !std.ascii.isWhitespace(rest[end])) : (end += 1) {}
-                    try fs_util.writeFileAtomic(arena, io, zon_path, try @import("codegen.zig").generateBuildZigZon(arena, "zig_app", rest[0..end]));
+                    try fs_util.writeFileAtomic(arena, io, zon_path, try codegen.generateBuildZigZon(arena, "zig_app", rest[0..end]));
                 }
             }
         }

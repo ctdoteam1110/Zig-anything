@@ -254,6 +254,12 @@ pub fn bridgeUnit(arena: std.mem.Allocator, io: std.Io, opts: BridgeOptions) !Br
         try written.append(arena, ".gitignore");
     }
 
+    const zigver_path = try fs_util.joinPath(arena, &.{ pkg_dir, ".zigversion" });
+    if (!fs_util.fileExists(io, zigver_path)) {
+        try fs_util.writeFile(io, zigver_path, try codegen.generateZigVersion(arena));
+        try written.append(arena, ".zigversion");
+    }
+
     // Write language wrapper
     if (detected_lang == .ts) {
         const cjs = try codegen.generateNodeWrapper(arena, cg_spec);

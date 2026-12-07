@@ -83,7 +83,13 @@ Optional Node/NPM CLI wrapper after building:
 npm link ./npm/zig-anything
 ```
 
-**Agents:** see [skills/zig-anything/SKILL.md](skills/zig-anything/SKILL.md) (and per-language guides under [skills/zig-anything/languages/](skills/zig-anything/languages/)), [skills/zig-install/SKILL.md](skills/zig-install/SKILL.md) (cross-OS auto-install for Zig 0.16+), and [CLAUDE.md](CLAUDE.md) for MCP tool schemas and porting rules.
+**Agents:** see [skills/zig-anything/SKILL.md](skills/zig-anything/SKILL.md), [skills/zig-anything/zig-engineering.md](skills/zig-anything/zig-engineering.md) (memory safety, version pinning, C-interop, concurrency & polymorphism guardrails vs Rust), per-language guides under [skills/zig-anything/languages/](skills/zig-anything/languages/), [skills/zig-install/SKILL.md](skills/zig-install/SKILL.md) (cross-OS auto-install + `zvm`/`mise`/`asdf` pinning), and [CLAUDE.md](CLAUDE.md).
+
+## Why Zig 0.16 Guardrails Matter (vs Rust)
+
+- **No Borrow Checker**: Unit tests enforce `std.testing.allocator` (`DebugAllocator`) leak & double-free checks; bridged calls scope temporary allocations in per-request `ArenaAllocator`s with immediate `defer`/`errdefer`; generated `build.zig` exposes `-Dsanitize-c=full` & `-Dsanitize-thread=true` alongside `zig-anything fuzz` and `std.testing.fuzz`.
+- **Pre-1.0 Stability**: Zig `0.16.0` is pinned in `.zigversion`, `mise.toml`, and CI (`doctor` checks pin drift and `zvm`/`mise`); volatile stdlib APIs live behind `src/compat.zig` (and `src/fs_util.zig`).
+- **Ecosystem, Concurrency & Polymorphism**: Mature C/C++ libraries (`SQLite`, `OpenSSL`, `zlib`, `libcurl`, `libuv`) link directly via `@cImport` + `zig build`; parallel tasks use `std.Io.Threaded` + `std.Io.Queue` (`io_uring` / `libuv` for high-concurrency I/O); interfaces use `comptime` duck-typing, `union(enum)`, or `{ ptr, vtable }` (`Allocator` pattern). See [docs/zig-vs-rust.md](docs/zig-vs-rust.md).
 
 ## Try it
 

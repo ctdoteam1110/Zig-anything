@@ -56,10 +56,13 @@ pub fn scaffoldPackage(
         \\
     , .{pkg_name});
     try files.append(arena, ".github/workflows/release.yml");
+    const zig_ver = try @import("codegen.zig").generateZigVersion(arena);
+    try files.append(arena, ".zigversion");
 
     if (!dry_run) {
         try fs_util.writeFileAtomic(arena, io, try fs_util.joinPath(arena, &.{ out_dir, "package.json" }), npm_json);
         try fs_util.writeFileAtomic(arena, io, try fs_util.joinPath(arena, &.{ out_dir, ".github/workflows/release.yml" }), release_yml);
+        try fs_util.writeFileAtomic(arena, io, try fs_util.joinPath(arena, &.{ out_dir, ".zigversion" }), zig_ver);
     }
 
     return .{

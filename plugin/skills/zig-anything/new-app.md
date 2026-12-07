@@ -10,8 +10,10 @@ zig-anything new <dir> [--name <bin>]
 ```
 
 Scaffolds a valid Zig 0.16.0 project (with valid `build.zig.zon` fingerprint probed automatically):
+- `<dir>/.zigversion` (`0.16.0` pin for `zvm`/`mise`/`asdf`)
 - `<dir>/build.zig` & `<dir>/build.zig.zon`
-- `<dir>/src/main.zig` (Zig 0.16 `pub fn main(init: std.process.Init) !u8` entry point)
+- `<dir>/src/main.zig` (Zig 0.16 `pub fn main(init: std.process.Init) !u8` entry point using `src/compat.zig` and `std.testing.allocator` / `DebugAllocator`)
+- `<dir>/src/compat.zig` (isolated `std.Io` & `ArenaAllocator` wrapper so future Zig upgrades only touch one file)
 - `<dir>/spec/SPEC.md` (inputs, outputs, errors, out of scope, `## Open questions` checklist)
 - `<dir>/spec/RULES.md` (persistent behavioral rules enforced across revisions)
 - `<dir>/spec/cases/zig-anything.app.json`
@@ -57,6 +59,7 @@ Follow Zig 0.16.0 stdlib idioms (`init: std.process.Init`, explicit allocator, u
 
 ```zig
 const std = @import("std");
+const compat = @import("compat.zig");
 
 pub fn main(init: std.process.Init) !u8 {
     const arena = init.arena.allocator();
@@ -64,7 +67,7 @@ pub fn main(init: std.process.Init) !u8 {
     const args = try init.minimal.args.toSlice(arena);
 
     if (args.len < 2) {
-        try std.Io.File.stderr().writeStreamingAll(io, "usage: mycli <arg>\n");
+        try compat.writeStderr(io, "usage: mycli <arg>\n");
         return 2;
     }
 
@@ -76,13 +79,17 @@ pub fn main(init: std.process.Init) !u8 {
 }
 
 test "logic smoke test" {
-    try std.testing.expectEqual(@as(i32, 30), 10 + 20);
+    var arena_state = compat.initArena(std.testing.allocator);
+    defer arena_state.deinit();
+    const copy = try arena_state.allocator().dupe(u8, "zig");
+    try std.testing.expectEqualStrings("zig", copy);
 }
 ```
 
-Watch Zig 0.16 I/O carefully:
-- Always call `try fw.interface.flush()` on buffered stdout/stderr writers before returning, or use `writeStreamingAll(io, bytes)`.
-- Add real unit tests in `src/main.zig` (not just `expect(true)`).
+Watch Zig 0.16 engineering hygiene (see [zig-engineering.md](zig-engineering.md)):
+- Always call `try fw.interface.flush()` on buffered stdout/stderr writers before returning, or use `compat.writeStdout` / `compat.writeStderr`.
+- Add real unit tests in `src/main.zig` using `std.testing.allocator` (`DebugAllocator`) so leaks and double-frees fail `zig build test` automatically.
+- Prefer request/task-scoped `ArenaAllocator` + immediate `defer`/`errdefer`, and keep stdlib I/O shims isolated inside `src/compat.zig`.
 - Keep `spec/RULES.md` updated whenever the user corrects an output format or edge-case behavior.
 
 Run the verification gate:
