@@ -13,21 +13,21 @@ import {
   type Phase,
   type TranscriptTab,
 } from './data';
+import {
+  LOCALES,
+  applyDocumentMeta,
+  assetUrl,
+  loadMessages,
+  persistAndSyncLocaleUrl,
+  type Locale,
+  type Messages,
+} from './i18n';
 
 const COL_ZONES = ['A1', 'B1', 'C1', 'D1', 'E1', 'F1'];
 const HERO_ROW_ZONES = ['1', '2', '3', '4'];
 const SHEET_ROW_ZONES = ['5', '6', '7', '8', '9', '10', '11', '12'];
 
 const PHASES: readonly Phase[] = ['plan', 'unit', 'verify', 'whole-app', 'tooling'];
-
-const PHASE_LABELS: Record<'all' | Phase, string> = {
-  all: 'All',
-  plan: 'plan',
-  unit: 'unit',
-  verify: 'verify',
-  'whole-app': 'whole-app',
-  tooling: 'tooling',
-};
 
 const GATE_GROUPS: readonly GateCheck['group'][] = [
   'Hygiene & Build',
@@ -125,9 +125,18 @@ function ArrowRightSvg({ className }: { className?: string }) {
   );
 }
 
-export default function App() {
+interface AppProps {
+  initialLocale: Locale;
+  initialMessages: Messages;
+}
+
+export default function App({ initialLocale, initialMessages }: AppProps) {
   const isDesktop = useIsDesktop();
   const initialSearch = useMemo(() => readInitialSearch(), []);
+
+  const [locale, setLocale] = useState<Locale>(initialLocale);
+  const [messages, setMessages] = useState<Messages>(initialMessages);
+  const localeReqRef = useRef(0);
 
   const [installId, setInstallId] = useState<InstallTab['id']>('source');
   const [transcriptId, setTranscriptId] = useState<TranscriptTab['id']>('gate');
@@ -143,6 +152,10 @@ export default function App() {
   const heroInstallTabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const fullInstallTabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const transcriptTabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  const gridTextureUrl = useMemo(() => assetUrl('assets/plates/blueprint-grid-texture.png'), []);
+  const sealPlateUrl = useMemo(() => assetUrl('assets/plates/verified-seal.png'), []);
+  const flowPlateUrl = useMemo(() => assetUrl('assets/plates/flow-schematic-plate.png'), []);
 
   const activeInstall = useMemo(
     () => INSTALL_TABS.find((t) => t.id === installId) ?? INSTALL_TABS[0],
@@ -182,13 +195,15 @@ export default function App() {
     return COMMANDS.filter((entry) => {
       if (phaseFilter !== 'all' && entry.phase !== phaseFilter) return false;
       if (!normalizedQuery) return true;
+      const localizedDesc = messages.commandsSection.commands[entry.cmd] ?? entry.desc;
       return (
         entry.cmd.toLowerCase().includes(normalizedQuery) ||
         entry.desc.toLowerCase().includes(normalizedQuery) ||
+        localizedDesc.toLowerCase().includes(normalizedQuery) ||
         entry.phase.toLowerCase().includes(normalizedQuery)
       );
     });
-  }, [phaseFilter, normalizedQuery]);
+  }, [phaseFilter, normalizedQuery, messages]);
 
   const filteredMcpTools = useMemo(() => {
     if (!normalizedQuery) return MCP_TOOLS;
@@ -217,6 +232,20 @@ export default function App() {
       // Ignore sandbox history restrictions
     }
   }, [phaseFilter, query]);
+
+  async function switchLocale(next: Locale) {
+    if (next === locale) return;
+    const reqId = ++localeReqRef.current;
+    const nextMessages = await loadMessages(next);
+    if (reqId !== localeReqRef.current) return;
+    if (next === 'vi' && typeof document !== 'undefined' && 'fonts' in document) {
+      void document.fonts.load('400 16px "Be Vietnam Pro"');
+    }
+    setLocale(next);
+    setMessages(nextMessages);
+    applyDocumentMeta(next, nextMessages);
+    persistAndSyncLocaleUrl(next);
+  }
 
   async function copyText(key: string, text: string) {
     try {
@@ -252,20 +281,34 @@ export default function App() {
 
   const verifiedCount = LANGUAGES.filter((l) => l.status === 'Verified').length;
   const scaffoldedCount = LANGUAGES.filter((l) => l.status === 'Scaffolded').length;
+  const isCjk = locale === 'ja' || locale === 'ko' || locale === 'zh';
+
+  const heroHeadlineFontSize =
+    locale === 'en' ? '3.6337cqw' : locale === 'vi' ? '3.00cqw' : '2.85cqw';
+  const heroBodyFontSize = locale === 'en' ? '1.34cqw' : '1.20cqw';
+  const navFontSize = locale === 'en' ? '1.35cqw' : locale === 'vi' ? '1.08cqw' : '1.18cqw';
+  const calloutFontSize = locale === 'en' ? '1.26cqw' : '1.12cqw';
+
+  const activeInstallText = messages.demosSection.installTabs[activeInstall.id];
+  const activeTranscriptText = messages.transcriptsSection.tabs[activeTranscript.id];
+  const activeGateText = messages.gateSection.checks[activeGateCheck.name] ?? {
+    enforces: activeGateCheck.enforces,
+    caughtBySelftest: activeGateCheck.caughtBySelftest,
+  };
 
   return (
     <div className="min-h-screen bg-[var(--bp-ground)] text-[var(--bp-chalk)]">
       <a href="#main-content" className="skip-link">
-        Skip to main content
+        {messages.skipToContent}
       </a>
 
       <main id="main-content" className="w-full max-w-[1600px] mx-auto">
         {isDesktop ? (
           <section
             id="top"
-            aria-label="Zig Anything orthographic verification blueprint"
+            aria-label={messages.heroAriaLabel}
             className="bp-grid-surface bp-hero-sheet"
-            style={{ backgroundImage: "url('./assets/plates/blueprint-grid-texture.png')" }}
+            style={{ backgroundImage: `url('${gridTextureUrl}')` }}
           >
             {/* Double-ruled perimeter border bars with millimeter coordinate ticks */}
             <div
@@ -398,7 +441,7 @@ export default function App() {
 
             <a
               href="#top"
-              aria-label="zig-anything home"
+              aria-label={messages.homeAriaLabel}
               className="flex items-center justify-center"
               style={{
                 position: 'absolute',
@@ -436,48 +479,84 @@ export default function App() {
                 top: 'var(--r-drawing-id-y)',
                 width: 'var(--r-drawing-id-w)',
                 height: 'var(--r-drawing-id-h)',
-                fontSize: '1.16cqw',
+                fontSize: locale === 'en' ? '1.16cqw' : '1.02cqw',
                 lineHeight: 1.05,
               }}
             >
-              Drawing ID: ZA-0.16.0
+              {messages.drawingId}
+            </div>
+
+            {/* Compact Blueprint Language Switcher in Header Bay */}
+            <div
+              role="group"
+              aria-label={messages.languageSwitcherLabel}
+              className="grid grid-cols-5 border border-[var(--bp-line-mid)] bg-[var(--bp-deep)]"
+              style={{
+                position: 'absolute',
+                left: '36.4%',
+                top: '6.95%',
+                width: '14.3%',
+                height: '4.1%',
+              }}
+            >
+              {LOCALES.map((item) => {
+                const active = item.code === locale;
+                return (
+                  <button
+                    key={item.code}
+                    type="button"
+                    aria-pressed={active}
+                    aria-label={item.nativeName}
+                    title={item.nativeName}
+                    onClick={() => void switchLocale(item.code)}
+                    className={`font-mono border-r last:border-r-0 border-[var(--bp-line-soft)] cursor-pointer transition-colors ${
+                      active
+                        ? 'bg-[var(--bp-amber)] text-[var(--bp-amber-ink)] font-semibold'
+                        : 'bg-[var(--bp-deep)] text-[var(--bp-chalk-dim)] hover:text-[var(--bp-amber)] hover:bg-[var(--bp-panel)]'
+                    }`}
+                    style={{ fontSize: '0.86cqw', lineHeight: 1 }}
+                  >
+                    {item.shortLabel}
+                  </button>
+                );
+              })}
             </div>
 
             <nav
-              aria-label="Primary"
-              className="flex items-center justify-between font-mono text-[var(--bp-chalk)]"
+              aria-label={messages.navPrimaryAria}
+              className="flex items-center justify-between font-mono text-[var(--bp-chalk)] whitespace-nowrap"
               style={{
                 position: 'absolute',
                 left: 'var(--r-nav-links-x)',
                 top: 'var(--r-nav-links-y)',
                 width: 'var(--r-nav-links-w)',
                 height: 'var(--r-nav-links-h)',
-                fontSize: '1.35cqw',
+                fontSize: navFontSize,
               }}
             >
               <a
                 href="#demos"
                 className="py-1 text-[var(--bp-chalk)] no-underline border-b-[1.5px] border-[var(--bp-chalk)] hover:text-[var(--bp-amber)] hover:border-[var(--bp-amber)] transition-colors"
               >
-                Proof
+                {messages.navProof}
               </a>
               <a
                 href="#gate"
                 className="py-1 text-[var(--bp-chalk-dim)] no-underline hover:text-[var(--bp-amber)] transition-colors"
               >
-                Gate
+                {messages.navGate}
               </a>
               <a
                 href="#languages"
                 className="py-1 text-[var(--bp-chalk-dim)] no-underline hover:text-[var(--bp-amber)] transition-colors"
               >
-                Languages
+                {messages.navLanguages}
               </a>
               <a
                 href="#commands"
                 className="py-1 text-[var(--bp-chalk-dim)] no-underline hover:text-[var(--bp-amber)] transition-colors"
               >
-                Commands
+                {messages.navCommands}
               </a>
               <a
                 href="https://github.com/ctdoteam1110/Zig-anything"
@@ -485,14 +564,14 @@ export default function App() {
                 rel="noreferrer"
                 className="py-1 text-[var(--bp-chalk-dim)] no-underline hover:text-[var(--bp-amber)] transition-colors"
               >
-                GitHub
+                {messages.navGitHub}
               </a>
             </nav>
 
             {/* Seal Plate */}
             <img
-              src="./assets/plates/verified-seal.png"
-              alt="14/14 Verified seal"
+              src={sealPlateUrl}
+              alt={messages.verifiedSealAlt}
               style={{
                 position: 'absolute',
                 left: 'var(--r-verified-seal-x)',
@@ -505,8 +584,8 @@ export default function App() {
 
             {/* Horizontal 5-stage Schematic Plate */}
             <img
-              src="./assets/plates/flow-schematic-plate.png"
-              alt="Verification flow schematic from Original Code to SHA-256 Lock, src/port.zig, 14/14 Gate PASS, and Reversible Kill Switch"
+              src={flowPlateUrl}
+              alt={messages.flowSchematicAlt}
               style={{
                 position: 'absolute',
                 left: 'var(--r-flow-schematic-plate-x)',
@@ -526,11 +605,11 @@ export default function App() {
                 top: 'var(--r-node-original-y)',
                 width: 'var(--r-node-original-w)',
                 height: 'var(--r-node-original-h)',
-                fontSize: '1.42cqw',
+                fontSize: locale === 'en' ? '1.42cqw' : '1.18cqw',
                 lineHeight: 1.05,
               }}
             >
-              Original Code
+              {messages.hero.stageOriginal}
             </div>
 
             <div
@@ -541,12 +620,12 @@ export default function App() {
                 top: 'var(--r-node-record-y)',
                 width: 'var(--r-node-record-w)',
                 height: 'var(--r-node-record-h)',
-                fontSize: '1.36cqw',
+                fontSize: locale === 'en' ? '1.36cqw' : '1.14cqw',
                 lineHeight: 1.24,
               }}
             >
-              <span>cases.jsonl</span>
-              <span>SHA-256 Lock</span>
+              <span>{messages.hero.stageRecordLine1}</span>
+              <span>{messages.hero.stageRecordLine2}</span>
             </div>
 
             <div
@@ -561,7 +640,7 @@ export default function App() {
                 lineHeight: 1.05,
               }}
             >
-              src/port.zig
+              {messages.hero.stagePort}
             </div>
 
             <a
@@ -573,12 +652,12 @@ export default function App() {
                 top: 'var(--r-node-gate-y)',
                 width: 'var(--r-node-gate-w)',
                 height: 'var(--r-node-gate-h)',
-                fontSize: '1.40cqw',
+                fontSize: locale === 'en' ? '1.40cqw' : '1.22cqw',
                 lineHeight: 1.22,
               }}
             >
-              <span className="bp-hit-primary">14/14 Gate</span>
-              <span className="text-[var(--bp-cyan)] font-medium bp-hit-metric">PASS</span>
+              <span className="bp-hit-primary">{messages.hero.stageGateLine1}</span>
+              <span className="text-[var(--bp-cyan)] font-medium bp-hit-metric">{messages.hero.stageGateLine2}</span>
             </a>
 
             <div
@@ -589,13 +668,13 @@ export default function App() {
                 top: 'var(--r-node-switch-y)',
                 width: 'var(--r-node-switch-w)',
                 height: 'var(--r-node-switch-h)',
-                fontSize: '1.36cqw',
+                fontSize: locale === 'en' ? '1.36cqw' : '1.12cqw',
                 lineHeight: 1.24,
                 paddingRight: '0.8cqw',
               }}
             >
-              <span>Reversible</span>
-              <span>Kill Switch</span>
+              <span>{messages.hero.stageSwitchLine1}</span>
+              <span>{messages.hero.stageSwitchLine2}</span>
             </div>
 
             {/* Interactive Verified Proof Callouts Aligned with Drop Elbows */}
@@ -609,14 +688,14 @@ export default function App() {
                 top: 'var(--r-callout-fuzzy-y)',
                 width: 'var(--r-callout-fuzzy-w)',
                 height: 'var(--r-callout-fuzzy-h)',
-                fontSize: '1.26cqw',
+                fontSize: calloutFontSize,
                 lineHeight: 1.3,
                 paddingLeft: '1.05cqw',
                 paddingTop: '0.35cqw',
               }}
             >
               <span className="text-[var(--bp-chalk)] bp-hit-primary">demo/fuzzy-zig</span>
-              <span className="text-[var(--bp-cyan)] bp-hit-metric">40/40 exact</span>
+              <span className="text-[var(--bp-cyan)] bp-hit-metric">{messages.hero.calloutFuzzyMetric}</span>
             </button>
 
             <button
@@ -629,14 +708,14 @@ export default function App() {
                 top: 'var(--r-callout-colorsys-y)',
                 width: 'var(--r-callout-colorsys-w)',
                 height: 'var(--r-callout-colorsys-h)',
-                fontSize: '1.26cqw',
+                fontSize: calloutFontSize,
                 lineHeight: 1.3,
                 paddingLeft: '1.05cqw',
                 paddingTop: '0.35cqw',
               }}
             >
               <span className="text-[var(--bp-chalk)] bp-hit-primary">demo/colorsys-zig</span>
-              <span className="text-[var(--bp-cyan)] bp-hit-metric">80/80 exact</span>
+              <span className="text-[var(--bp-cyan)] bp-hit-metric">{messages.hero.calloutColorsysMetric}</span>
             </button>
 
             <button
@@ -649,14 +728,14 @@ export default function App() {
                 top: 'var(--r-callout-cmath-y)',
                 width: 'var(--r-callout-cmath-w)',
                 height: 'var(--r-callout-cmath-h)',
-                fontSize: '1.26cqw',
+                fontSize: calloutFontSize,
                 lineHeight: 1.3,
                 paddingLeft: '1.05cqw',
                 paddingTop: '0.35cqw',
               }}
             >
               <span className="text-[var(--bp-chalk)] bp-hit-primary">demo/c-math-zig</span>
-              <span className="text-[var(--bp-cyan)] bp-hit-metric">80/80 0-ULP</span>
+              <span className="text-[var(--bp-cyan)] bp-hit-metric">{messages.hero.calloutCmathMetric}</span>
             </button>
 
             <button
@@ -669,14 +748,14 @@ export default function App() {
                 top: 'var(--r-callout-selftest-y)',
                 width: 'var(--r-callout-selftest-w)',
                 height: 'var(--r-callout-selftest-h)',
-                fontSize: '1.26cqw',
+                fontSize: calloutFontSize,
                 lineHeight: 1.3,
                 paddingLeft: '1.05cqw',
                 paddingTop: '0.35cqw',
               }}
             >
               <span className="text-[var(--bp-chalk)] bp-hit-primary">selftest</span>
-              <span className="text-[var(--bp-cyan)] bp-hit-metric">38/38 caught</span>
+              <span className="text-[var(--bp-cyan)] bp-hit-metric">{messages.hero.calloutSelftestMetric}</span>
             </button>
 
             {/* Lower Left Display Headline + Proof Copy */}
@@ -686,31 +765,30 @@ export default function App() {
                 position: 'absolute',
                 left: 'var(--r-hero-headline-x)',
                 top: 'var(--r-hero-headline-y)',
-                width: 'var(--r-hero-headline-w)',
+                width: locale === 'en' ? 'var(--r-hero-headline-w)' : '47%',
                 height: 'var(--r-hero-headline-h)',
-                fontSize: '3.6337cqw',
-                lineHeight: 1.02,
+                fontSize: heroHeadlineFontSize,
+                lineHeight: isCjk ? 1.12 : 1.04,
               }}
             >
-              PORT TO ZIG.
+              {messages.hero.headlineLine1}
               <br />
-              PROVE BEHAVIOR MATCHES.
+              {messages.hero.headlineLine2}
             </h1>
 
             <p
-              className="font-mono text-[var(--bp-chalk-dim)] m-0"
+              className={`${locale === 'en' ? 'font-mono' : 'font-prose'} text-[var(--bp-chalk-dim)] m-0`}
               style={{
                 position: 'absolute',
                 left: 'var(--r-hero-body-x)',
                 top: 'var(--r-hero-body-y)',
                 width: 'var(--r-hero-body-w)',
                 height: 'var(--r-hero-body-h)',
-                fontSize: '1.34cqw',
-                lineHeight: 1.48,
+                fontSize: heroBodyFontSize,
+                lineHeight: 1.46,
               }}
             >
-              Records exact TypeScript, Python, or C behavior into cases.jsonl and gates single-file src/port.zig
-              through 14 anti-cheat checks. Zero-Cargo local verification in pure Zig 0.16.0.
+              {messages.hero.body}
             </p>
 
             <a
@@ -724,14 +802,14 @@ export default function App() {
                 top: 'var(--r-hero-secondary-link-y)',
                 width: 'var(--r-hero-secondary-link-w)',
                 height: 'var(--r-hero-secondary-link-h)',
-                fontSize: '1.30cqw',
+                fontSize: locale === 'en' ? '1.30cqw' : '1.14cqw',
                 lineHeight: 1.05,
                 paddingLeft: '0.58cqw',
                 paddingBottom: '0.07cqw',
               }}
             >
               <span className="inline-flex items-center gap-[0.55cqw] border-b-[1.5px] border-current pb-[0.16cqw]">
-                <span>Agent Skill Guide</span>
+                <span>{messages.hero.skillGuide}</span>
                 <ArrowRightSvg className="w-[1.35cqw] h-[0.8cqw] shrink-0" />
               </span>
             </a>
@@ -772,10 +850,10 @@ export default function App() {
                 top: 'var(--r-title-block-label-y)',
                 width: 'var(--r-title-block-label-w)',
                 height: 'var(--r-title-block-label-h)',
-                fontSize: '1.24cqw',
+                fontSize: locale === 'en' ? '1.24cqw' : '1.08cqw',
               }}
             >
-              LOCAL QUICKSTART // ZERO-CARGO
+              {messages.hero.titleBlockLabel}
             </div>
 
             <div
@@ -789,12 +867,12 @@ export default function App() {
                 fontSize: '1.16cqw',
               }}
             >
-              DWG ZA-0.16.0
+              {messages.hero.dwgCode}
             </div>
 
             <div
               role="tablist"
-              aria-label="Install methods"
+              aria-label={messages.hero.installTabsAria}
               className="grid grid-cols-4 border-y border-[var(--bp-line)]"
               style={{
                 position: 'absolute',
@@ -806,6 +884,7 @@ export default function App() {
             >
               {INSTALL_TABS.map((tab, idx) => {
                 const active = tab.id === installId;
+                const tabText = messages.demosSection.installTabs[tab.id];
                 return (
                   <button
                     key={tab.id}
@@ -827,14 +906,14 @@ export default function App() {
                         heroInstallTabRefs.current[nextIdx]?.focus();
                       }
                     }}
-                    className={`font-mono cursor-pointer transition-colors border-r last:border-r-0 border-[var(--bp-line-mid)] whitespace-nowrap px-1 ${
+                    className={`font-mono cursor-pointer transition-colors border-r last:border-r-0 border-[var(--bp-line-mid)] whitespace-nowrap px-1 truncate ${
                       active
                         ? 'bg-[var(--bp-amber)] text-[var(--bp-amber-ink)] font-semibold'
                         : 'bg-[var(--bp-panel)] text-[var(--bp-chalk)] hover:bg-[var(--bp-ground)]'
                     }`}
-                    style={{ fontSize: '1.08cqw' }}
+                    style={{ fontSize: locale === 'en' ? '1.08cqw' : '0.94cqw' }}
                   >
-                    {tab.label}
+                    {tabText.label}
                   </button>
                 );
               })}
@@ -863,14 +942,18 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => copyText('install', activeInstall.code)}
-                aria-label={`Copy ${activeInstall.label} command snippet`}
+                aria-label={`${messages.hero.copy} ${activeInstallText.label} ${messages.hero.copySnippetSuffix}`}
                 className="shrink-0 h-[72%] px-[0.95cqw] rounded-[4px] border-[1.5px] border-[#B6CBE0] bg-[#09273D] font-mono font-normal text-[var(--bp-chalk)] hover:border-[var(--bp-amber)] hover:text-[var(--bp-amber)] cursor-pointer transition-colors"
-                style={{ fontSize: '1.38cqw' }}
+                style={{ fontSize: locale === 'en' ? '1.38cqw' : '1.16cqw' }}
               >
-                {copiedKey === 'install' ? 'Copied' : copiedKey === 'error' ? 'Failed' : 'Copy'}
+                {copiedKey === 'install'
+                  ? messages.hero.copied
+                  : copiedKey === 'error'
+                  ? messages.hero.copyFailed
+                  : messages.hero.copy}
               </button>
               <span className="sr-only" aria-live="polite">
-                {copiedKey === 'install' ? 'Copied command snippet to clipboard' : ''}
+                {copiedKey === 'install' ? messages.hero.copiedAnnouncement : ''}
               </span>
             </div>
 
@@ -885,11 +968,14 @@ export default function App() {
                 top: 'var(--r-primary-cta-y)',
                 width: 'var(--r-primary-cta-w)',
                 height: 'var(--r-primary-cta-h)',
-                fontFamily: '"Iosevka Charon Mono", monospace',
-                fontSize: '1.44cqw',
+                fontFamily:
+                  locale === 'en'
+                    ? '"Iosevka Charon Mono", monospace'
+                    : '"Blueprint Mono", "Iosevka Charon Mono", monospace',
+                fontSize: locale === 'en' ? '1.44cqw' : '1.28cqw',
               }}
             >
-              Download Release v0.1.0
+              {messages.hero.downloadRelease}
             </a>
 
             {/* Fold Section 02 Boundary Strip */}
@@ -914,16 +1000,16 @@ export default function App() {
                 top: 'var(--r-fold-section-title-y)',
                 width: 'var(--r-fold-section-title-w)',
                 height: 'var(--r-fold-section-title-h)',
-                fontSize: '1.52cqw',
+                fontSize: locale === 'en' ? '1.52cqw' : '1.24cqw',
                 lineHeight: 1.05,
               }}
             >
-              02 // VERIFIED DEMOS
+              {messages.hero.foldDemosTitle}
             </h2>
 
             <a
               href="#demos"
-              aria-label="Jump to verified demos schedule"
+              aria-label={messages.hero.foldJumpAria}
               className="block no-underline hover:text-[var(--bp-amber)] transition-colors"
               style={{
                 position: 'absolute',
@@ -938,22 +1024,28 @@ export default function App() {
                 className="grid h-full font-mono font-semibold text-[var(--bp-chalk)] border-t-[1.5px] border-l-[1.5px] border-r-[1.5px] border-[var(--bp-line)] bg-[var(--bp-header)]"
                 style={{
                   gridTemplateColumns: '1.25fr 1.25fr 0.78fr 0.72fr',
-                  fontSize: '1.16cqw',
+                  fontSize: locale === 'en' ? '1.16cqw' : '1.05cqw',
                 }}
               >
-                <span className="flex items-center px-[0.75cqw] border-r border-[var(--bp-line)]">TARGET</span>
-                <span className="flex items-center px-[0.75cqw] border-r border-[var(--bp-line)]">SOURCE</span>
-                <span className="flex items-center px-[0.75cqw] border-r border-[var(--bp-line)]">CASES</span>
-                <span className="flex items-center px-[0.75cqw]">GATE</span>
+                <span className="flex items-center px-[0.75cqw] border-r border-[var(--bp-line)]">
+                  {messages.hero.foldColTarget}
+                </span>
+                <span className="flex items-center px-[0.75cqw] border-r border-[var(--bp-line)]">
+                  {messages.hero.foldColSource}
+                </span>
+                <span className="flex items-center px-[0.75cqw] border-r border-[var(--bp-line)]">
+                  {messages.hero.foldColCases}
+                </span>
+                <span className="flex items-center px-[0.75cqw]">{messages.hero.foldColGate}</span>
               </div>
             </a>
           </section>
         ) : (
           <section
             id="top"
-            aria-label="Zig Anything orthographic verification blueprint"
+            aria-label={messages.heroAriaLabel}
             className="bp-grid-surface border-[1.5px] border-[var(--bp-line)]"
-            style={{ backgroundImage: "url('./assets/plates/blueprint-grid-texture.png')" }}
+            style={{ backgroundImage: `url('${gridTextureUrl}')` }}
           >
             {/* Mobile Top Header */}
             <header className="bg-[var(--bp-header)] border-b-[1.5px] border-[var(--bp-line)] px-4 py-3">
@@ -965,24 +1057,61 @@ export default function App() {
                 <div className="flex items-center gap-2.5">
                   <span className="font-mono text-xs text-[var(--bp-chalk-dim)]">ZA-0.16.0</span>
                   <img
-                    src="./assets/plates/verified-seal.png"
-                    alt="14/14 Verified seal"
+                    src={sealPlateUrl}
+                    alt={messages.verifiedSealAlt}
                     className="w-10 h-10 object-cover shrink-0"
                   />
                 </div>
               </div>
-              <nav aria-label="Primary" className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 pt-2 border-t border-[var(--bp-line-soft)] font-mono text-xs">
+
+              {/* Mobile Language Selector Bar */}
+              <div
+                role="group"
+                aria-label={messages.languageSwitcherLabel}
+                className="grid grid-cols-5 border border-[var(--bp-line-mid)] bg-[var(--bp-deep)] mt-2.5"
+              >
+                {LOCALES.map((item) => {
+                  const active = item.code === locale;
+                  return (
+                    <button
+                      key={`mob-${item.code}`}
+                      type="button"
+                      aria-pressed={active}
+                      aria-label={item.nativeName}
+                      onClick={() => void switchLocale(item.code)}
+                      className={`min-h-[34px] font-mono text-xs border-r last:border-r-0 border-[var(--bp-line-soft)] cursor-pointer transition-colors ${
+                        active
+                          ? 'bg-[var(--bp-amber)] text-[var(--bp-amber-ink)] font-semibold'
+                          : 'bg-[var(--bp-deep)] text-[var(--bp-chalk-dim)]'
+                      }`}
+                    >
+                      {item.shortLabel}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <nav
+                aria-label={messages.navPrimaryAria}
+                className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 pt-2 border-t border-[var(--bp-line-soft)] font-mono text-xs"
+              >
                 <a href="#demos" className="py-1.5 text-[var(--bp-chalk)] border-b border-[var(--bp-chalk)] no-underline">
-                  Proof
+                  {messages.navProof}
                 </a>
                 <a href="#gate" className="py-1.5 text-[var(--bp-chalk-dim)] hover:text-[var(--bp-amber)] no-underline">
-                  Gate
+                  {messages.navGate}
                 </a>
-                <a href="#languages" className="py-1.5 text-[var(--bp-chalk-dim)] hover:text-[var(--bp-amber)] no-underline">
-                  Languages
+                <a
+                  href="#languages"
+                  className="py-1.5 text-[var(--bp-chalk-dim)] hover:text-[var(--bp-amber)] no-underline"
+                >
+                  {messages.navLanguages}
                 </a>
-                <a href="#commands" className="py-1.5 text-[var(--bp-chalk-dim)] hover:text-[var(--bp-amber)] no-underline">
-                  Commands
+                <a
+                  href="#commands"
+                  className="py-1.5 text-[var(--bp-chalk-dim)] hover:text-[var(--bp-amber)] no-underline"
+                >
+                  {messages.navCommands}
                 </a>
                 <a
                   href="https://github.com/ctdoteam1110/Zig-anything"
@@ -990,23 +1119,24 @@ export default function App() {
                   rel="noreferrer"
                   className="py-1.5 text-[var(--bp-chalk-dim)] hover:text-[var(--bp-amber)] no-underline"
                 >
-                  GitHub
+                  {messages.navGitHub}
                 </a>
               </nav>
             </header>
 
             <div className="px-4 py-5 space-y-4">
-              <h1 className="font-display font-bold uppercase text-[var(--bp-chalk)] text-[2.25rem] leading-[1.02] tracking-[0.012em] m-0">
-                PORT TO ZIG.
+              <h1
+                className={`font-display font-bold uppercase text-[var(--bp-chalk)] tracking-[0.012em] m-0 ${
+                  isCjk ? 'text-[2.0rem] leading-[1.12]' : locale === 'vi' ? 'text-[2.1rem] leading-[1.06]' : 'text-[2.25rem] leading-[1.02]'
+                }`}
+              >
+                {messages.hero.headlineLine1}
                 <br />
-                PROVE BEHAVIOR MATCHES.
+                {messages.hero.headlineLine2}
               </h1>
 
               <p className="font-prose text-[15px] leading-[1.5] text-[var(--bp-chalk-dim)] max-w-[65ch] m-0">
-                Records exact TypeScript, Python, or C behavior into{' '}
-                <code className="font-mono text-[var(--bp-cyan)]">cases.jsonl</code> and gates single-file{' '}
-                <code className="font-mono text-[var(--bp-cyan)]">src/port.zig</code> through 14 anti-cheat checks.
-                Zero-Cargo local verification in pure Zig 0.16.0.
+                {messages.hero.body}
               </p>
 
               <a
@@ -1015,20 +1145,25 @@ export default function App() {
                 rel="noreferrer"
                 className="inline-flex items-center gap-2 font-mono text-sm font-medium text-[var(--bp-chalk)] hover:text-[var(--bp-amber)] border-b-[1.5px] border-current pb-0.5 no-underline"
               >
-                <span>Agent Skill Guide</span>
+                <span>{messages.hero.skillGuide}</span>
                 <ArrowRightSvg className="w-4 h-3 shrink-0" />
               </a>
 
               {/* Mobile Architectural Title Block */}
               <div className="bg-[var(--bp-panel)] border-[1.5px] border-[var(--bp-line)]">
-                <div className="flex items-center justify-between border-b-[1.5px] border-[var(--bp-line)] px-3 py-2 font-mono text-xs text-[var(--bp-chalk)]">
-                  <span>LOCAL QUICKSTART // ZERO-CARGO</span>
-                  <span className="font-semibold text-[var(--bp-chalk-dim)]">DWG ZA-0.16.0</span>
+                <div className="flex items-center justify-between border-b-[1.5px] border-[var(--bp-line)] px-3 py-2 font-mono text-xs text-[var(--bp-chalk)] gap-2">
+                  <span className="truncate">{messages.hero.titleBlockLabel}</span>
+                  <span className="font-semibold text-[var(--bp-chalk-dim)] shrink-0">{messages.hero.dwgCode}</span>
                 </div>
 
-                <div role="tablist" aria-label="Install methods" className="grid grid-cols-2 border-b border-[var(--bp-line)]">
+                <div
+                  role="tablist"
+                  aria-label={messages.hero.installTabsAria}
+                  className="grid grid-cols-2 border-b border-[var(--bp-line)]"
+                >
                   {INSTALL_TABS.map((tab, idx) => {
                     const active = tab.id === installId;
+                    const tabText = messages.demosSection.installTabs[tab.id];
                     return (
                       <button
                         key={tab.id}
@@ -1052,7 +1187,7 @@ export default function App() {
                             : 'bg-[var(--bp-panel)] text-[var(--bp-chalk)]'
                         }`}
                       >
-                        {tab.label}
+                        {tabText.label}
                       </button>
                     );
                   })}
@@ -1072,10 +1207,14 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => copyText('install', activeInstall.code)}
-                      aria-label={`Copy ${activeInstall.label} command snippet`}
+                      aria-label={`${messages.hero.copy} ${activeInstallText.label} ${messages.hero.copySnippetSuffix}`}
                       className="shrink-0 min-h-[36px] px-3 rounded-[4px] border-[1.5px] border-[#B6CBE0] bg-[#09273D] font-mono text-xs text-[var(--bp-chalk)] cursor-pointer"
                     >
-                      {copiedKey === 'install' ? 'Copied' : copiedKey === 'error' ? 'Failed' : 'Copy'}
+                      {copiedKey === 'install'
+                        ? messages.hero.copied
+                        : copiedKey === 'error'
+                        ? messages.hero.copyFailed
+                        : messages.hero.copy}
                     </button>
                   </div>
 
@@ -1085,39 +1224,56 @@ export default function App() {
                     rel="noreferrer"
                     className="flex items-center justify-center min-h-[46px] rounded-[9px] bg-[var(--bp-amber)] hover:bg-[var(--bp-amber-hover)] text-[#0E1721] font-mono text-sm font-medium no-underline transition-colors"
                   >
-                    Download Release v0.1.0
+                    {messages.hero.downloadRelease}
                   </a>
                 </div>
               </div>
 
               {/* Mobile 5-Stage Diazo Flow Diagram + Interactive Proof Callouts */}
               <div className="border-[1.5px] border-[var(--bp-line-mid)] bg-[var(--bp-deep)] p-3 space-y-3">
-                <div className="space-y-1.5 font-mono text-xs" aria-label="Five-stage verification flow">
+                <div className="space-y-1.5 font-mono text-xs" aria-label={messages.hero.flowAriaLabel}>
                   <div className="flex items-center justify-between px-2.5 py-2 border border-[var(--bp-line)] bg-[var(--bp-panel)] bp-corner-ticks">
                     <span className="text-[var(--bp-muted)] tabular-nums">01</span>
-                    <span className="text-[var(--bp-chalk)] font-medium">Original Code</span>
+                    <span className="text-[var(--bp-chalk)] font-medium">{messages.hero.stageOriginal}</span>
                   </div>
                   <div className="flex justify-center" aria-hidden="true">
                     <svg viewBox="0 0 12 12" className="w-3 h-3 text-[var(--bp-line)]" fill="none">
-                      <path d="M6 1V10M2 6.5L6 10.5L10 6.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="square" />
+                      <path
+                        d="M6 1V10M2 6.5L6 10.5L10 6.5"
+                        stroke="currentColor"
+                        strokeWidth="1.4"
+                        strokeLinecap="square"
+                      />
                     </svg>
                   </div>
                   <div className="flex items-center justify-between px-2.5 py-2 border border-[var(--bp-line)] bg-[var(--bp-panel)] bp-corner-ticks">
                     <span className="text-[var(--bp-muted)] tabular-nums">02</span>
-                    <span className="text-[var(--bp-chalk)] font-medium">cases.jsonl · SHA-256 Lock</span>
+                    <span className="text-[var(--bp-chalk)] font-medium">
+                      {messages.hero.stageRecordLine1} · {messages.hero.stageRecordLine2}
+                    </span>
                   </div>
                   <div className="flex justify-center" aria-hidden="true">
                     <svg viewBox="0 0 12 12" className="w-3 h-3 text-[var(--bp-line)]" fill="none">
-                      <path d="M6 1V10M2 6.5L6 10.5L10 6.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="square" />
+                      <path
+                        d="M6 1V10M2 6.5L6 10.5L10 6.5"
+                        stroke="currentColor"
+                        strokeWidth="1.4"
+                        strokeLinecap="square"
+                      />
                     </svg>
                   </div>
                   <div className="flex items-center justify-between px-2.5 py-2 border border-[var(--bp-line)] bg-[var(--bp-panel)] bp-corner-ticks">
                     <span className="text-[var(--bp-muted)] tabular-nums">03</span>
-                    <span className="text-[var(--bp-chalk)] font-medium">src/port.zig</span>
+                    <span className="text-[var(--bp-chalk)] font-medium">{messages.hero.stagePort}</span>
                   </div>
                   <div className="flex justify-center" aria-hidden="true">
                     <svg viewBox="0 0 12 12" className="w-3 h-3 text-[var(--bp-line)]" fill="none">
-                      <path d="M6 1V10M2 6.5L6 10.5L10 6.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="square" />
+                      <path
+                        d="M6 1V10M2 6.5L6 10.5L10 6.5"
+                        stroke="currentColor"
+                        strokeWidth="1.4"
+                        strokeLinecap="square"
+                      />
                     </svg>
                   </div>
                   <a
@@ -1126,17 +1282,25 @@ export default function App() {
                   >
                     <span className="text-[var(--bp-muted)] tabular-nums">04</span>
                     <span className="text-[var(--bp-chalk)] font-medium">
-                      14/14 Gate <span className="text-[var(--bp-cyan)] font-semibold">PASS</span>
+                      {messages.hero.stageGateLine1}{' '}
+                      <span className="text-[var(--bp-cyan)] font-semibold">{messages.hero.stageGateLine2}</span>
                     </span>
                   </a>
                   <div className="flex justify-center" aria-hidden="true">
                     <svg viewBox="0 0 12 12" className="w-3 h-3 text-[var(--bp-line)]" fill="none">
-                      <path d="M6 1V10M2 6.5L6 10.5L10 6.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="square" />
+                      <path
+                        d="M6 1V10M2 6.5L6 10.5L10 6.5"
+                        stroke="currentColor"
+                        strokeWidth="1.4"
+                        strokeLinecap="square"
+                      />
                     </svg>
                   </div>
                   <div className="flex items-center justify-between px-2.5 py-2 border border-[var(--bp-line)] bg-[var(--bp-panel)] bp-corner-ticks">
                     <span className="text-[var(--bp-muted)] tabular-nums">05</span>
-                    <span className="text-[var(--bp-chalk)] font-medium">Reversible Kill Switch</span>
+                    <span className="text-[var(--bp-chalk)] font-medium">
+                      {messages.hero.stageSwitchLine1} {messages.hero.stageSwitchLine2}
+                    </span>
                   </div>
                 </div>
 
@@ -1147,7 +1311,7 @@ export default function App() {
                     className="text-left p-2 border border-[var(--bp-line-soft)] bg-[var(--bp-panel)] text-[var(--bp-chalk)] cursor-pointer"
                   >
                     <span className="block truncate">demo/fuzzy-zig</span>
-                    <span className="block text-[var(--bp-cyan)]">40/40 exact</span>
+                    <span className="block text-[var(--bp-cyan)]">{messages.hero.calloutFuzzyMetric}</span>
                   </button>
                   <button
                     type="button"
@@ -1155,7 +1319,7 @@ export default function App() {
                     className="text-left p-2 border border-[var(--bp-line-soft)] bg-[var(--bp-panel)] text-[var(--bp-chalk)] cursor-pointer"
                   >
                     <span className="block truncate">demo/colorsys-zig</span>
-                    <span className="block text-[var(--bp-cyan)]">80/80 exact</span>
+                    <span className="block text-[var(--bp-cyan)]">{messages.hero.calloutColorsysMetric}</span>
                   </button>
                   <button
                     type="button"
@@ -1163,7 +1327,7 @@ export default function App() {
                     className="text-left p-2 border border-[var(--bp-line-soft)] bg-[var(--bp-panel)] text-[var(--bp-chalk)] cursor-pointer"
                   >
                     <span className="block truncate">demo/c-math-zig</span>
-                    <span className="block text-[var(--bp-cyan)]">80/80 0-ULP</span>
+                    <span className="block text-[var(--bp-cyan)]">{messages.hero.calloutCmathMetric}</span>
                   </button>
                   <button
                     type="button"
@@ -1171,7 +1335,7 @@ export default function App() {
                     className="text-left p-2 border border-[var(--bp-line-soft)] bg-[var(--bp-panel)] text-[var(--bp-chalk)] cursor-pointer"
                   >
                     <span className="block truncate">selftest</span>
-                    <span className="block text-[var(--bp-cyan)]">38/38 caught</span>
+                    <span className="block text-[var(--bp-cyan)]">{messages.hero.calloutSelftestMetric}</span>
                   </button>
                 </div>
               </div>
@@ -1182,7 +1346,7 @@ export default function App() {
         {/* Below-the-Fold Unified Diazo Blueprint Sheet Body */}
         <div
           className="bp-grid-surface bp-sheet-frame"
-          style={{ backgroundImage: "url('./assets/plates/blueprint-grid-texture.png')" }}
+          style={{ backgroundImage: `url('${gridTextureUrl}')` }}
         >
           {/* Left Coordinate Rail (Desktop) */}
           <div aria-hidden="true" className="hidden min-[900px]:flex flex-col justify-between py-6 bp-rail-left">
@@ -1205,10 +1369,10 @@ export default function App() {
                     id="heading-demos"
                     className="font-mono font-medium text-base sm:text-lg text-[var(--bp-chalk)] tracking-wide m-0"
                   >
-                    02 // VERIFIED DEMOS &amp; QUICKSTART
+                    {messages.demosSection.mobileTitle}
                   </h2>
                   <span className="font-mono text-xs text-[var(--bp-cyan)] tabular-nums">
-                    4 LOCAL PROOFS · 200 RECORDED CASES · 250 HELD-OUT INPUTS
+                    {messages.demosSection.sectionMeta}
                   </span>
                 </div>
               ) : null}
@@ -1219,19 +1383,34 @@ export default function App() {
                   <table className="w-full border-collapse text-left font-mono text-xs sm:text-sm tabular-nums">
                     <thead>
                       <tr className="bg-[var(--bp-header)] border-b-[1.5px] border-[var(--bp-line)] text-[var(--bp-chalk)]">
-                        <th className="px-3.5 py-3 border-r border-[var(--bp-line-mid)] font-semibold">TARGET</th>
-                        <th className="px-3.5 py-3 border-r border-[var(--bp-line-mid)] font-semibold">SOURCE</th>
-                        <th className="px-3.5 py-3 border-r border-[var(--bp-line-mid)] font-semibold">BRIDGE</th>
-                        <th className="px-3.5 py-3 border-r border-[var(--bp-line-mid)] font-semibold">RECORDED</th>
-                        <th className="px-3.5 py-3 border-r border-[var(--bp-line-mid)] font-semibold">HELD-OUT</th>
-                        <th className="px-3.5 py-3 border-r border-[var(--bp-line-mid)] font-semibold">GATE</th>
-                        <th className="px-3.5 py-3 border-r border-[var(--bp-line-mid)] font-semibold">SINGLE-CALL NOTE</th>
-                        <th className="px-3.5 py-3 font-semibold">ARTIFACTS</th>
+                        <th className="px-3.5 py-3 border-r border-[var(--bp-line-mid)] font-semibold">
+                          {messages.demosSection.tableHeaders.target}
+                        </th>
+                        <th className="px-3.5 py-3 border-r border-[var(--bp-line-mid)] font-semibold">
+                          {messages.demosSection.tableHeaders.source}
+                        </th>
+                        <th className="px-3.5 py-3 border-r border-[var(--bp-line-mid)] font-semibold">
+                          {messages.demosSection.tableHeaders.bridge}
+                        </th>
+                        <th className="px-3.5 py-3 border-r border-[var(--bp-line-mid)] font-semibold">
+                          {messages.demosSection.tableHeaders.recorded}
+                        </th>
+                        <th className="px-3.5 py-3 border-r border-[var(--bp-line-mid)] font-semibold">
+                          {messages.demosSection.tableHeaders.heldOut}
+                        </th>
+                        <th className="px-3.5 py-3 border-r border-[var(--bp-line-mid)] font-semibold">
+                          {messages.demosSection.tableHeaders.gate}
+                        </th>
+                        <th className="px-3.5 py-3 border-r border-[var(--bp-line-mid)] font-semibold">
+                          {messages.demosSection.tableHeaders.singleCallNote}
+                        </th>
+                        <th className="px-3.5 py-3 font-semibold">{messages.demosSection.tableHeaders.artifacts}</th>
                       </tr>
                     </thead>
                     <tbody>
                       {VERIFIED_DEMOS.map((demo) => {
                         const isHi = highlightedDemo === demo.repoPath;
+                        const locDemo = messages.demosSection.demos[demo.repoPath] ?? demo;
                         return (
                           <tr
                             key={isHi ? `${demo.repoPath}-${demoTraceTick}` : demo.repoPath}
@@ -1249,16 +1428,16 @@ export default function App() {
                               {demo.bridge}
                             </td>
                             <td className="px-3.5 py-3 border-r border-[var(--bp-line-soft)] text-[var(--bp-cyan)]">
-                              {demo.recorded}
+                              {locDemo.recorded}
                             </td>
                             <td className="px-3.5 py-3 border-r border-[var(--bp-line-soft)] text-[var(--bp-cyan)]">
-                              {demo.heldOut}
+                              {locDemo.heldOut}
                             </td>
                             <td className="px-3.5 py-3 border-r border-[var(--bp-line-soft)] text-[var(--bp-ok)] font-semibold">
                               {demo.gate}
                             </td>
                             <td className="px-3.5 py-3 border-r border-[var(--bp-line-soft)] text-[var(--bp-muted)]">
-                              {demo.singleCallNote}
+                              {locDemo.singleCallNote}
                             </td>
                             <td className="px-3.5 py-3 whitespace-nowrap">
                               <div className="flex items-center gap-3">
@@ -1288,22 +1467,22 @@ export default function App() {
                           zig-anything selftest
                         </td>
                         <td className="px-3.5 py-3 border-r border-[var(--bp-line-soft)] text-[var(--bp-chalk-dim)]">
-                          TS, Python, C (13 planted fault classes)
+                          {messages.demosSection.selftestSource}
                         </td>
                         <td className="px-3.5 py-3 border-r border-[var(--bp-line-soft)] text-[var(--bp-chalk-dim)]">
-                          WASM + Host C ABI + zig cc
+                          {messages.demosSection.selftestBridge}
                         </td>
                         <td className="px-3.5 py-3 border-r border-[var(--bp-line-soft)] text-[var(--bp-cyan)]">
-                          38/38 caught
+                          {messages.demosSection.selftestRecorded}
                         </td>
                         <td className="px-3.5 py-3 border-r border-[var(--bp-line-soft)] text-[var(--bp-cyan)]">
-                          0 unexpected
+                          {messages.demosSection.selftestHeldOut}
                         </td>
                         <td className="px-3.5 py-3 border-r border-[var(--bp-line-soft)] text-[var(--bp-ok)] font-semibold">
                           14/14 PASS
                         </td>
                         <td className="px-3.5 py-3 border-r border-[var(--bp-line-soft)] text-[var(--bp-muted)]">
-                          Deterministic tamper catchers
+                          {messages.demosSection.selftestNote}
                         </td>
                         <td className="px-3.5 py-3 whitespace-nowrap">
                           <button
@@ -1311,7 +1490,7 @@ export default function App() {
                             onClick={() => jumpToTranscript('selftest')}
                             className="font-mono text-xs text-[var(--bp-amber)] hover:text-[var(--bp-amber-hover)] underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer"
                           >
-                            View transcript -&gt;
+                            {messages.demosSection.viewTranscript} -&gt;
                           </button>
                         </td>
                       </tr>
@@ -1323,6 +1502,7 @@ export default function App() {
                 <div className="md:hidden space-y-3">
                   {VERIFIED_DEMOS.map((demo) => {
                     const isHi = highlightedDemo === demo.repoPath;
+                    const locDemo = messages.demosSection.demos[demo.repoPath] ?? demo;
                     return (
                       <article
                         key={isHi ? `mob-${demo.repoPath}-${demoTraceTick}` : `mob-${demo.repoPath}`}
@@ -1337,10 +1517,14 @@ export default function App() {
                         <div className="text-[var(--bp-chalk-dim)]">{demo.source}</div>
                         <div className="text-[var(--bp-muted)]">{demo.bridge}</div>
                         <div className="flex flex-wrap gap-x-4 gap-y-1 text-[var(--bp-cyan)]">
-                          <span>Recorded: {demo.recorded}</span>
-                          <span>Held-out: {demo.heldOut}</span>
+                          <span>
+                            {messages.demosSection.mobileRecordedLabel} {locDemo.recorded}
+                          </span>
+                          <span>
+                            {messages.demosSection.mobileHeldOutLabel} {locDemo.heldOut}
+                          </span>
                         </div>
-                        <div className="text-[var(--bp-muted)]">{demo.singleCallNote}</div>
+                        <div className="text-[var(--bp-muted)]">{locDemo.singleCallNote}</div>
                         <div className="flex items-center gap-4 pt-1">
                           <a
                             href={demo.reportUrl}
@@ -1367,14 +1551,16 @@ export default function App() {
                       <span className="font-semibold text-sm text-[var(--bp-chalk)]">zig-anything selftest</span>
                       <span className="text-[var(--bp-ok)] font-semibold">14/14 PASS</span>
                     </div>
-                    <div className="text-[var(--bp-chalk-dim)]">TS, Python, C (13 planted fault classes)</div>
-                    <div className="text-[var(--bp-cyan)]">38/38 caught · 0 unexpected</div>
+                    <div className="text-[var(--bp-chalk-dim)]">{messages.demosSection.selftestSource}</div>
+                    <div className="text-[var(--bp-cyan)]">
+                      {messages.demosSection.selftestRecorded} · {messages.demosSection.selftestHeldOut}
+                    </div>
                     <button
                       type="button"
                       onClick={() => jumpToTranscript('selftest')}
                       className="min-h-[36px] text-[var(--bp-amber)] underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer"
                     >
-                      View transcript -&gt;
+                      {messages.demosSection.viewTranscript} -&gt;
                     </button>
                   </article>
                 </div>
@@ -1382,11 +1568,11 @@ export default function App() {
                 {/* Honest Batch-Overhead Note */}
                 <div className="border-[1.5px] border-[var(--bp-line-mid)] bg-[var(--bp-deep)] px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <p className="font-prose text-sm sm:text-base text-[var(--bp-chalk-dim)] max-w-[70ch] m-0">
-                    Measured per-call marshaling across Node WASM / Python ctypes / C JSON wrappers costs{' '}
-                    <span className="font-mono text-[var(--bp-chalk)] tabular-nums">0.02x–0.36x</span> on trivial
-                    single invocations. Run <code className="font-mono text-[var(--bp-cyan)]">zig-anything profile</code>{' '}
-                    and expose <code className="font-mono text-[var(--bp-cyan)]">--batch</code> entry points when porting
-                    inner loops.
+                    {messages.demosSection.batchNoteBefore}
+                    <span className="font-mono text-[var(--bp-chalk)] tabular-nums">0.02x–0.36x</span>
+                    {messages.demosSection.batchNoteMiddle}
+                    <code className="font-mono text-[var(--bp-cyan)]">zig-anything profile --batch</code>
+                    {messages.demosSection.batchNoteAfter}
                   </p>
                   {highlightedDemo ? (
                     <button
@@ -1394,7 +1580,7 @@ export default function App() {
                       onClick={() => setHighlightedDemo(null)}
                       className="shrink-0 min-h-[36px] px-3 border border-[var(--bp-line-mid)] bg-[var(--bp-panel)] font-mono text-xs text-[var(--bp-chalk-dim)] hover:text-[var(--bp-amber)] cursor-pointer"
                     >
-                      Clear highlight
+                      {messages.demosSection.clearHighlight}
                     </button>
                   ) : null}
                 </div>
@@ -1403,11 +1589,16 @@ export default function App() {
                 <div className="border-[1.5px] border-[var(--bp-line)] bg-[var(--bp-panel)]">
                   <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 border-b-[1.5px] border-[var(--bp-line)] bg-[var(--bp-header)]">
                     <span className="font-mono text-xs sm:text-sm font-medium text-[var(--bp-chalk)]">
-                      COMPLETE COMMAND SHEET // {activeInstall.label.toUpperCase()}
+                      {messages.demosSection.completeSheetPrefix} {activeInstallText.label.toUpperCase()}
                     </span>
-                    <div role="tablist" aria-label="Full quickstart commands" className="flex flex-wrap gap-1.5">
+                    <div
+                      role="tablist"
+                      aria-label={messages.demosSection.fullTabsAria}
+                      className="flex flex-wrap gap-1.5"
+                    >
                       {INSTALL_TABS.map((tab, idx) => {
                         const active = tab.id === installId;
+                        const tabText = messages.demosSection.installTabs[tab.id];
                         return (
                           <button
                             key={`full-${tab.id}`}
@@ -1433,7 +1624,7 @@ export default function App() {
                                 : 'bg-[var(--bp-deep)] text-[var(--bp-chalk)] hover:border-[var(--bp-amber)]'
                             }`}
                           >
-                            {tab.label}
+                            {tabText.label}
                           </button>
                         );
                       })}
@@ -1443,14 +1634,14 @@ export default function App() {
                   <div className="p-4 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <p className="font-prose text-sm sm:text-base text-[var(--bp-chalk-dim)] max-w-[70ch] m-0">
-                        {activeInstall.note}
+                        {activeInstallText.note}
                       </p>
                       <button
                         type="button"
                         onClick={() => copyText('full-install', activeInstall.code)}
                         className="min-h-[40px] px-4 rounded-[4px] border-[1.5px] border-[#B6CBE0] bg-[#09273D] font-mono text-xs text-[var(--bp-chalk)] hover:border-[var(--bp-amber)] hover:text-[var(--bp-amber)] cursor-pointer bp-ease"
                       >
-                        {copiedKey === 'full-install' ? 'Copied' : 'Copy full snippet'}
+                        {copiedKey === 'full-install' ? messages.hero.copied : messages.demosSection.copyFullSnippet}
                       </button>
                     </div>
                     <pre className="m-0 p-3.5 bg-[var(--bp-deep)] border border-[var(--bp-line-mid)] font-mono text-xs sm:text-sm text-[var(--bp-chalk)] overflow-x-auto leading-relaxed">
@@ -1468,22 +1659,21 @@ export default function App() {
                   id="heading-transcripts"
                   className="font-mono font-medium text-base sm:text-lg text-[var(--bp-chalk)] tracking-wide m-0"
                 >
-                  03 // VERIFICATION TRANSCRIPTS
+                  {messages.transcriptsSection.title}
                 </h2>
-                <span className="font-mono text-xs text-[var(--bp-chalk-dim)]">
-                  REAL CLI OUTPUTS · NO MOCKS
-                </span>
+                <span className="font-mono text-xs text-[var(--bp-chalk-dim)]">{messages.transcriptsSection.meta}</span>
               </div>
 
               <div className="p-4 sm:p-6">
                 <div className="border-[1.5px] border-[var(--bp-line)] bg-[var(--bp-panel)]">
                   <div
                     role="tablist"
-                    aria-label="Verification proof transcripts"
+                    aria-label={messages.transcriptsSection.tabsAria}
                     className="grid grid-cols-1 sm:grid-cols-3 border-b-[1.5px] border-[var(--bp-line)]"
                   >
                     {BENCH_TRANSCRIPTS.map((tab, idx) => {
                       const active = tab.id === transcriptId;
+                      const locTab = messages.transcriptsSection.tabs[tab.id];
                       return (
                         <button
                           key={tab.id}
@@ -1511,9 +1701,13 @@ export default function App() {
                               : 'bg-[var(--bp-header)] text-[var(--bp-chalk)] hover:bg-[var(--bp-ground)]'
                           }`}
                         >
-                          <span>{tab.label}</span>
-                          <span className={`text-[11px] truncate ${active ? 'text-[var(--bp-amber-ink)]' : 'text-[var(--bp-muted)]'}`}>
-                            {tab.id === 'gate' ? '80/80 + 100' : tab.id === 'selftest' ? '38/38' : '0-ULP'}
+                          <span>{locTab.label}</span>
+                          <span
+                            className={`text-[11px] truncate ${
+                              active ? 'text-[var(--bp-amber-ink)]' : 'text-[var(--bp-muted)]'
+                            }`}
+                          >
+                            {messages.transcriptsSection.badges[tab.id]}
                           </span>
                         </button>
                       );
@@ -1529,14 +1723,16 @@ export default function App() {
                   >
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <p className="font-prose text-sm sm:text-base text-[var(--bp-chalk-dim)] m-0">
-                        {activeTranscript.summary}
+                        {activeTranscriptText.summary}
                       </p>
                       <button
                         type="button"
                         onClick={() => copyText('transcript-cmd', activeTranscript.cmd)}
                         className="min-h-[38px] px-3.5 rounded-[4px] border-[1.5px] border-[#B6CBE0] bg-[#09273D] font-mono text-xs text-[var(--bp-chalk)] hover:border-[var(--bp-amber)] hover:text-[var(--bp-amber)] cursor-pointer bp-ease"
                       >
-                        {copiedKey === 'transcript-cmd' ? 'Copied command' : 'Copy command'}
+                        {copiedKey === 'transcript-cmd'
+                          ? messages.transcriptsSection.copiedCommand
+                          : messages.transcriptsSection.copyCommand}
                       </button>
                     </div>
 
@@ -1557,9 +1753,7 @@ export default function App() {
                         else if (line.tag === 'FIX') tagColor = 'text-[var(--bp-cyan)]';
                         return (
                           <div key={i} className="whitespace-pre-wrap break-words sm:whitespace-pre leading-relaxed">
-                            {line.tag ? (
-                              <span className={`font-semibold mr-2 ${tagColor}`}>[{line.tag}]</span>
-                            ) : null}
+                            {line.tag ? <span className={`font-semibold mr-2 ${tagColor}`}>[{line.tag}]</span> : null}
                             <span className="text-[var(--bp-chalk)]">{line.text}</span>
                           </div>
                         );
@@ -1577,17 +1771,19 @@ export default function App() {
                   id="heading-gate"
                   className="font-mono font-medium text-base sm:text-lg text-[var(--bp-chalk)] tracking-wide m-0"
                 >
-                  04 // 14-POINT ANTI-CHEAT GATE
+                  {messages.gateSection.title}
                 </h2>
                 <span className="font-mono text-xs text-[var(--bp-cyan)] tabular-nums">
-                  ACTIVE CHECK: {String(activeGateCheck.index).padStart(2, '0')} / 14 ({activeGateCheck.name})
+                  {messages.gateSection.activeCheckPrefix} {String(activeGateCheck.index).padStart(2, '0')} / 14 (
+                  {activeGateCheck.name})
                 </span>
               </div>
 
               <div className="p-4 sm:p-6 space-y-5">
                 <p className="font-prose text-sm sm:text-base text-[var(--bp-chalk-dim)] max-w-[70ch] m-0">
-                  Every ported module compiles single-file <code className="font-mono text-[var(--bp-cyan)]">src/port.zig</code>{' '}
-                  against these 14 enforced hygiene, anti-tamper, and live held-out checks before callers are switched on.
+                  {messages.gateSection.leadBefore}
+                  <code className="font-mono text-[var(--bp-cyan)]">src/port.zig</code>
+                  {messages.gateSection.leadAfter}
                 </p>
 
                 <div className="grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] gap-5 items-start">
@@ -1595,11 +1791,14 @@ export default function App() {
                   <div className="space-y-4">
                     {GATE_GROUPS.map((group) => {
                       const items = GATE_CHECKS.filter((c) => c.group === group);
+                      const groupLabel = messages.gateSection.groups[group];
                       return (
                         <div key={group} className="border-[1.5px] border-[var(--bp-line)] bg-[var(--bp-panel)]">
                           <div className="px-3.5 py-2 border-b border-[var(--bp-line)] bg-[var(--bp-header)] flex items-center justify-between font-mono text-xs text-[var(--bp-chalk-dim)]">
-                            <span className="font-semibold text-[var(--bp-chalk)]">{group.toUpperCase()}</span>
-                            <span className="tabular-nums">{items.length} checks</span>
+                            <span className="font-semibold text-[var(--bp-chalk)]">{groupLabel.toUpperCase()}</span>
+                            <span className="tabular-nums">
+                              {items.length} {messages.gateSection.checksUnit}
+                            </span>
                           </div>
                           <div className="grid grid-cols-2 sm:grid-cols-3">
                             {items.map((check) => {
@@ -1617,7 +1816,11 @@ export default function App() {
                                   }`}
                                 >
                                   <span className="truncate">{check.name}</span>
-                                  <span className={`tabular-nums shrink-0 ${selected ? 'text-[var(--bp-amber-ink)]' : 'text-[var(--bp-cyan)]'}`}>
+                                  <span
+                                    className={`tabular-nums shrink-0 ${
+                                      selected ? 'text-[var(--bp-amber-ink)]' : 'text-[var(--bp-cyan)]'
+                                    }`}
+                                  >
                                     {String(check.index).padStart(2, '0')}
                                   </span>
                                 </button>
@@ -1636,32 +1839,39 @@ export default function App() {
                   >
                     <div className="px-4 py-3 border-b-[1.5px] border-[var(--bp-line)] bg-[var(--bp-header)] flex items-center justify-between gap-3">
                       <span className="font-mono text-sm font-semibold text-[var(--bp-chalk)] tabular-nums">
-                        CHECK {String(activeGateCheck.index).padStart(2, '0')} // {activeGateCheck.name}
+                        {messages.gateSection.checkPrefix} {String(activeGateCheck.index).padStart(2, '0')} //{' '}
+                        {activeGateCheck.name}
                       </span>
                       <span className="font-mono text-xs px-2 py-0.5 border border-[var(--bp-cyan)] text-[var(--bp-cyan)]">
-                        {activeGateCheck.group}
+                        {messages.gateSection.groups[activeGateCheck.group]}
                       </span>
                     </div>
 
                     <div className="p-4 space-y-4">
                       <div>
-                        <div className="font-mono text-xs text-[var(--bp-muted)] uppercase mb-1">Enforces</div>
+                        <div className="font-mono text-xs text-[var(--bp-muted)] uppercase mb-1">
+                          {messages.gateSection.enforcesLabel}
+                        </div>
                         <p className="font-prose text-sm sm:text-base text-[var(--bp-chalk)] m-0 leading-relaxed">
-                          {renderInlineCode(activeGateCheck.enforces)}
+                          {renderInlineCode(activeGateText.enforces)}
                         </p>
                       </div>
 
                       <div>
-                        <div className="font-mono text-xs text-[var(--bp-muted)] uppercase mb-1">Typical Gate Failure</div>
+                        <div className="font-mono text-xs text-[var(--bp-muted)] uppercase mb-1">
+                          {messages.gateSection.failureLabel}
+                        </div>
                         <pre className="m-0 p-3 bg-[var(--bp-deep)] border border-[var(--bp-line-soft)] font-mono text-xs text-[var(--bp-fail)] overflow-x-auto whitespace-pre-wrap break-words">
                           <code>{activeGateCheck.failureExample}</code>
                         </pre>
                       </div>
 
                       <div>
-                        <div className="font-mono text-xs text-[var(--bp-muted)] uppercase mb-1">Selftest Proof</div>
+                        <div className="font-mono text-xs text-[var(--bp-muted)] uppercase mb-1">
+                          {messages.gateSection.selftestProofLabel}
+                        </div>
                         <p className="font-prose text-sm text-[var(--bp-chalk-dim)] m-0 leading-relaxed">
-                          {renderInlineCode(activeGateCheck.caughtBySelftest)}
+                          {renderInlineCode(activeGateText.caughtBySelftest)}
                         </p>
                       </div>
 
@@ -1671,17 +1881,17 @@ export default function App() {
                           onClick={() => setActiveGateIndex((i) => (i - 1 + GATE_CHECKS.length) % GATE_CHECKS.length)}
                           className="min-h-[40px] px-3.5 border border-[var(--bp-line-mid)] bg-[var(--bp-deep)] text-[var(--bp-chalk)] hover:border-[var(--bp-amber)] hover:text-[var(--bp-amber)] cursor-pointer bp-ease"
                         >
-                          &lt;- Prev check
+                          &lt;- {messages.gateSection.prevCheck}
                         </button>
                         <span className="text-[var(--bp-muted)] tabular-nums">
-                          {String(activeGateCheck.index).padStart(2, '0')} of 14
+                          {String(activeGateCheck.index).padStart(2, '0')} {messages.gateSection.ofTotal}
                         </span>
                         <button
                           type="button"
                           onClick={() => setActiveGateIndex((i) => (i + 1) % GATE_CHECKS.length)}
                           className="min-h-[40px] px-3.5 border border-[var(--bp-line-mid)] bg-[var(--bp-deep)] text-[var(--bp-chalk)] hover:border-[var(--bp-amber)] hover:text-[var(--bp-amber)] cursor-pointer bp-ease"
                         >
-                          Next check -&gt;
+                          {messages.gateSection.nextCheck} -&gt;
                         </button>
                       </div>
                     </div>
@@ -1697,10 +1907,11 @@ export default function App() {
                   id="heading-languages"
                   className="font-mono font-medium text-base sm:text-lg text-[var(--bp-chalk)] tracking-wide m-0"
                 >
-                  05 // 6-STEP PORTING PIPELINE &amp; LANGUAGE MATRIX
+                  {messages.languagesSection.title}
                 </h2>
                 <span className="font-mono text-xs text-[var(--bp-cyan)] tabular-nums">
-                  {verifiedCount} VERIFIED · {scaffoldedCount} SCAFFOLDED TARGET GROUPS (11 LANGUAGES)
+                  {verifiedCount} {messages.languagesSection.metaVerified} · {scaffoldedCount}{' '}
+                  {messages.languagesSection.metaScaffolded} · {messages.languagesSection.metaTotalLanguages}
                 </span>
               </div>
 
@@ -1708,36 +1919,46 @@ export default function App() {
                 {/* 6-Station Calibration Strip */}
                 <div className="border-[1.5px] border-[var(--bp-line)] bg-[var(--bp-panel)]">
                   <div className="px-4 py-2.5 border-b-[1.5px] border-[var(--bp-line)] bg-[var(--bp-header)] font-mono text-xs font-semibold text-[var(--bp-chalk)]">
-                    SIX-STATION EXECUTION PIPELINE (DETERMINISTIC LOCAL LOOP)
+                    {messages.languagesSection.pipelineHeading}
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6">
-                    {PIPELINE_STEPS.map((step) => (
-                      <div
-                        key={step.num}
-                        className="p-3.5 border-b lg:border-b-0 sm:border-r last:border-b-0 last:border-r-0 border-[var(--bp-line-mid)] flex flex-col gap-2"
-                      >
-                        <div className="flex items-center justify-between gap-2 font-mono text-xs tabular-nums">
-                          <span className="font-semibold text-[var(--bp-amber)]">{step.num}</span>
-                          <span className="text-[var(--bp-cyan)]">{step.role}</span>
+                    {PIPELINE_STEPS.map((step) => {
+                      const locStep = messages.languagesSection.pipeline[step.num] ?? step;
+                      return (
+                        <div
+                          key={step.num}
+                          className="p-3.5 border-b lg:border-b-0 sm:border-r last:border-b-0 last:border-r-0 border-[var(--bp-line-mid)] flex flex-col gap-2"
+                        >
+                          <div className="flex items-center justify-between gap-2 font-mono text-xs tabular-nums">
+                            <span className="font-semibold text-[var(--bp-amber)]">{step.num}</span>
+                            <span className="text-[var(--bp-cyan)]">{locStep.role}</span>
+                          </div>
+                          <div className="font-mono text-sm font-semibold text-[var(--bp-chalk)]">{step.cmd}</div>
+                          <p className="font-prose text-xs sm:text-[13px] text-[var(--bp-chalk-dim)] m-0 leading-snug">
+                            {locStep.detail}
+                          </p>
                         </div>
-                        <div className="font-mono text-sm font-semibold text-[var(--bp-chalk)]">{step.cmd}</div>
-                        <p className="font-prose text-xs sm:text-[13px] text-[var(--bp-chalk-dim)] m-0 leading-snug">
-                          {step.detail}
-                        </p>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
 
                 {/* Language Support Controls + Schedule */}
                 <div className="space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex flex-wrap gap-2" role="group" aria-label="Filter languages by support tier">
+                    <div
+                      className="flex flex-wrap gap-2"
+                      role="group"
+                      aria-label={messages.languagesSection.filterAria}
+                    >
                       {(
                         [
-                          { id: 'all', label: `All targets (${LANGUAGES.length})` },
-                          { id: 'Verified', label: `Verified (${verifiedCount})` },
-                          { id: 'Scaffolded', label: `Scaffolded (${scaffoldedCount})` },
+                          { id: 'all', label: `${messages.languagesSection.filterAll} (${LANGUAGES.length})` },
+                          { id: 'Verified', label: `${messages.languagesSection.filterVerified} (${verifiedCount})` },
+                          {
+                            id: 'Scaffolded',
+                            label: `${messages.languagesSection.filterScaffolded} (${scaffoldedCount})`,
+                          },
                         ] as const
                       ).map((opt) => {
                         const active = langFilter === opt.id;
@@ -1764,7 +1985,7 @@ export default function App() {
                       rel="noreferrer"
                       className="font-mono text-xs text-[var(--bp-amber)] hover:text-[var(--bp-amber-hover)] underline underline-offset-4 py-1"
                     >
-                      Full parity status &amp; roadmap in docs/STATUS.md -&gt;
+                      {messages.languagesSection.statusDocLink} -&gt;
                     </a>
                   </div>
 
@@ -1773,93 +1994,113 @@ export default function App() {
                     <table className="w-full border-collapse text-left font-mono text-xs sm:text-sm">
                       <thead>
                         <tr className="bg-[var(--bp-header)] border-b-[1.5px] border-[var(--bp-line)] text-[var(--bp-chalk)]">
-                          <th className="px-3.5 py-3 border-r border-[var(--bp-line-mid)] font-semibold">LANGUAGE</th>
-                          <th className="px-3.5 py-3 border-r border-[var(--bp-line-mid)] font-semibold">STATUS</th>
-                          <th className="px-3.5 py-3 border-r border-[var(--bp-line-mid)] font-semibold">BRIDGE ARTIFACT</th>
-                          <th className="px-3.5 py-3 border-r border-[var(--bp-line-mid)] font-semibold">HOST DRIVER</th>
-                          <th className="px-3.5 py-3 border-r border-[var(--bp-line-mid)] font-semibold">SWITCHING</th>
-                          <th className="px-3.5 py-3 font-semibold">SPEC GUIDE</th>
+                          <th className="px-3.5 py-3 border-r border-[var(--bp-line-mid)] font-semibold">
+                            {messages.languagesSection.tableHeaders.language}
+                          </th>
+                          <th className="px-3.5 py-3 border-r border-[var(--bp-line-mid)] font-semibold">
+                            {messages.languagesSection.tableHeaders.status}
+                          </th>
+                          <th className="px-3.5 py-3 border-r border-[var(--bp-line-mid)] font-semibold">
+                            {messages.languagesSection.tableHeaders.bridge}
+                          </th>
+                          <th className="px-3.5 py-3 border-r border-[var(--bp-line-mid)] font-semibold">
+                            {messages.languagesSection.tableHeaders.driver}
+                          </th>
+                          <th className="px-3.5 py-3 border-r border-[var(--bp-line-mid)] font-semibold">
+                            {messages.languagesSection.tableHeaders.switching}
+                          </th>
+                          <th className="px-3.5 py-3 font-semibold">{messages.languagesSection.tableHeaders.guide}</th>
                         </tr>
                       </thead>
                       <tbody>
-                        {filteredLanguages.map((lang) => (
-                          <tr
-                            key={lang.name}
-                            className="border-b last:border-b-0 border-[var(--bp-line-soft)] hover:bg-[rgba(125,211,252,0.06)]"
-                          >
-                            <td className="px-3.5 py-3 border-r border-[var(--bp-line-soft)] font-semibold text-[var(--bp-chalk)]">
-                              {lang.name}
-                            </td>
-                            <td className="px-3.5 py-3 border-r border-[var(--bp-line-soft)]">
-                              <span
-                                className={`inline-block px-2 py-0.5 text-xs border ${
-                                  lang.status === 'Verified'
-                                    ? 'border-[var(--bp-ok)] text-[var(--bp-ok)] bg-[var(--bp-ok-tint)]'
-                                    : 'border-[var(--bp-cyan)] text-[var(--bp-cyan)]'
-                                }`}
-                              >
-                                {lang.status}
-                              </span>
-                            </td>
-                            <td className="px-3.5 py-3 border-r border-[var(--bp-line-soft)] text-[var(--bp-chalk-dim)]">
-                              {lang.bridge}
-                            </td>
-                            <td className="px-3.5 py-3 border-r border-[var(--bp-line-soft)] text-[var(--bp-chalk-dim)]">
-                              {lang.driver}
-                            </td>
-                            <td className="px-3.5 py-3 border-r border-[var(--bp-line-soft)] text-[var(--bp-muted)]">
-                              {lang.shadowEnable}
-                            </td>
-                            <td className="px-3.5 py-3">
-                              <a
-                                href={lang.guideUrl}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="text-[var(--bp-amber)] hover:text-[var(--bp-amber-hover)] underline underline-offset-4 whitespace-nowrap"
-                              >
-                                Guide -&gt;
-                              </a>
-                            </td>
-                          </tr>
-                        ))}
+                        {filteredLanguages.map((lang) => {
+                          const locRow = messages.languagesSection.rows[lang.name] ?? lang;
+                          return (
+                            <tr
+                              key={lang.name}
+                              className="border-b last:border-b-0 border-[var(--bp-line-soft)] hover:bg-[rgba(125,211,252,0.06)]"
+                            >
+                              <td className="px-3.5 py-3 border-r border-[var(--bp-line-soft)] font-semibold text-[var(--bp-chalk)]">
+                                {lang.name}
+                              </td>
+                              <td className="px-3.5 py-3 border-r border-[var(--bp-line-soft)]">
+                                <span
+                                  className={`inline-block px-2 py-0.5 text-xs border ${
+                                    lang.status === 'Verified'
+                                      ? 'border-[var(--bp-ok)] text-[var(--bp-ok)] bg-[var(--bp-ok-tint)]'
+                                      : 'border-[var(--bp-cyan)] text-[var(--bp-cyan)]'
+                                  }`}
+                                >
+                                  {messages.languagesSection.statusLabels[lang.status]}
+                                </span>
+                              </td>
+                              <td className="px-3.5 py-3 border-r border-[var(--bp-line-soft)] text-[var(--bp-chalk-dim)]">
+                                {lang.bridge}
+                              </td>
+                              <td className="px-3.5 py-3 border-r border-[var(--bp-line-soft)] text-[var(--bp-chalk-dim)]">
+                                {locRow.driver}
+                              </td>
+                              <td className="px-3.5 py-3 border-r border-[var(--bp-line-soft)] text-[var(--bp-muted)]">
+                                {locRow.shadowEnable}
+                              </td>
+                              <td className="px-3.5 py-3">
+                                <a
+                                  href={lang.guideUrl}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="text-[var(--bp-amber)] hover:text-[var(--bp-amber-hover)] underline underline-offset-4 whitespace-nowrap"
+                                >
+                                  {messages.languagesSection.guideLink} -&gt;
+                                </a>
+                              </td>
+                            </tr>
+                          );
+                        })}
                       </tbody>
                     </table>
                   </div>
 
                   {/* Mobile Language Matrix Blocks */}
                   <div className="md:hidden space-y-3">
-                    {filteredLanguages.map((lang) => (
-                      <article
-                        key={`mob-${lang.name}`}
-                        className="border-[1.5px] border-[var(--bp-line)] bg-[var(--bp-panel)] p-3.5 space-y-2 font-mono text-xs"
-                      >
-                        <div className="flex items-center justify-between gap-2 pb-2 border-b border-[var(--bp-line-soft)]">
-                          <span className="font-semibold text-sm text-[var(--bp-chalk)]">{lang.name}</span>
-                          <span
-                            className={`px-2 py-0.5 border ${
-                              lang.status === 'Verified'
-                                ? 'border-[var(--bp-ok)] text-[var(--bp-ok)] bg-[var(--bp-ok-tint)]'
-                                : 'border-[var(--bp-cyan)] text-[var(--bp-cyan)]'
-                            }`}
-                          >
-                            {lang.status}
-                          </span>
-                        </div>
-                        <div className="text-[var(--bp-chalk-dim)]">{lang.bridge}</div>
-                        <div className="text-[var(--bp-muted)]">Driver: {lang.driver}</div>
-                        <div className="flex items-center justify-between gap-2 pt-1">
-                          <span className="text-[var(--bp-muted)]">Mode: {lang.shadowEnable}</span>
-                          <a
-                            href={lang.guideUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="py-1 text-[var(--bp-amber)] underline underline-offset-4"
-                          >
-                            Guide -&gt;
-                          </a>
-                        </div>
-                      </article>
-                    ))}
+                    {filteredLanguages.map((lang) => {
+                      const locRow = messages.languagesSection.rows[lang.name] ?? lang;
+                      return (
+                        <article
+                          key={`mob-${lang.name}`}
+                          className="border-[1.5px] border-[var(--bp-line)] bg-[var(--bp-panel)] p-3.5 space-y-2 font-mono text-xs"
+                        >
+                          <div className="flex items-center justify-between gap-2 pb-2 border-b border-[var(--bp-line-soft)]">
+                            <span className="font-semibold text-sm text-[var(--bp-chalk)]">{lang.name}</span>
+                            <span
+                              className={`px-2 py-0.5 border ${
+                                lang.status === 'Verified'
+                                  ? 'border-[var(--bp-ok)] text-[var(--bp-ok)] bg-[var(--bp-ok-tint)]'
+                                  : 'border-[var(--bp-cyan)] text-[var(--bp-cyan)]'
+                              }`}
+                            >
+                              {messages.languagesSection.statusLabels[lang.status]}
+                            </span>
+                          </div>
+                          <div className="text-[var(--bp-chalk-dim)]">{lang.bridge}</div>
+                          <div className="text-[var(--bp-muted)]">
+                            {messages.languagesSection.driverPrefix} {locRow.driver}
+                          </div>
+                          <div className="flex items-center justify-between gap-2 pt-1">
+                            <span className="text-[var(--bp-muted)]">
+                              {messages.languagesSection.modePrefix} {locRow.shadowEnable}
+                            </span>
+                            <a
+                              href={lang.guideUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="py-1 text-[var(--bp-amber)] underline underline-offset-4"
+                            >
+                              {messages.languagesSection.guideLink} -&gt;
+                            </a>
+                          </div>
+                        </article>
+                      );
+                    })}
                   </div>
                 </div>
               </div>
@@ -1872,10 +2113,12 @@ export default function App() {
                   id="heading-commands"
                   className="font-mono font-medium text-base sm:text-lg text-[var(--bp-chalk)] tracking-wide m-0"
                 >
-                  06 // COMMAND &amp; 32-TOOL MCP LEDGER
+                  {messages.commandsSection.title}
                 </h2>
                 <span className="font-mono text-xs text-[var(--bp-cyan)] tabular-nums" aria-live="polite">
-                  SHOWING {filteredCommands.length}/{COMMANDS.length} CLI · {filteredMcpTools.length}/{MCP_TOOLS.length} MCP TOOLS
+                  {messages.commandsSection.showingPrefix} {filteredCommands.length}/{COMMANDS.length}{' '}
+                  {messages.commandsSection.cliWord} · {filteredMcpTools.length}/{MCP_TOOLS.length}{' '}
+                  {messages.commandsSection.mcpWord}
                 </span>
               </div>
 
@@ -1883,7 +2126,11 @@ export default function App() {
                 {/* Filter Bar + Search */}
                 <div className="border-[1.5px] border-[var(--bp-line)] bg-[var(--bp-panel)] p-3.5 space-y-3">
                   <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-                    <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter CLI commands by phase">
+                    <div
+                      className="flex flex-wrap gap-1.5"
+                      role="group"
+                      aria-label={messages.commandsSection.phaseFilterAria}
+                    >
                       {(['all', ...PHASES] as const).map((phase) => {
                         const active = phaseFilter === phase;
                         return (
@@ -1898,7 +2145,7 @@ export default function App() {
                                 : 'bg-[var(--bp-deep)] text-[var(--bp-chalk)] border-[var(--bp-line-mid)] hover:border-[var(--bp-amber)]'
                             }`}
                           >
-                            {PHASE_LABELS[phase]} ({phaseCounts[phase]})
+                            {messages.commandsSection.phaseLabels[phase]} ({phaseCounts[phase]})
                           </button>
                         );
                       })}
@@ -1906,23 +2153,23 @@ export default function App() {
 
                     <div className="flex items-center gap-2 w-full md:w-auto">
                       <label htmlFor="cmd-search" className="sr-only">
-                        Search CLI commands and MCP tools
+                        {messages.commandsSection.searchLabel}
                       </label>
                       <input
                         id="cmd-search"
                         type="search"
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
-                        placeholder="Filter 21 commands & 32 MCP tools..."
+                        placeholder={messages.commandsSection.searchPlaceholder}
                         className="w-full md:w-72 min-h-[40px] px-3 rounded-[4px] border-[1.5px] border-[#B6CBE0] bg-[var(--bp-deep)] font-mono text-xs sm:text-sm text-[var(--bp-chalk)] placeholder:text-[var(--bp-muted)]"
                       />
-                      {(phaseFilter !== 'all' || query.trim() !== '') ? (
+                      {phaseFilter !== 'all' || query.trim() !== '' ? (
                         <button
                           type="button"
                           onClick={resetCommandFilters}
                           className="shrink-0 min-h-[40px] px-3 border border-[var(--bp-line-mid)] bg-[var(--bp-header)] font-mono text-xs text-[var(--bp-chalk-dim)] hover:text-[var(--bp-amber)] cursor-pointer"
                         >
-                          Reset
+                          {messages.commandsSection.reset}
                         </button>
                       ) : null}
                     </div>
@@ -1933,20 +2180,21 @@ export default function App() {
                 {filteredCommands.length === 0 ? (
                   <div className="border-[1.5px] border-[var(--bp-line)] bg-[var(--bp-panel)] p-6 text-center space-y-3">
                     <p className="font-mono text-sm text-[var(--bp-chalk-dim)] m-0">
-                      No CLI commands matched filter &quot;{query.trim() || phaseFilter}&quot;.
+                      {messages.commandsSection.emptyCommandsPrefix} &quot;{query.trim() || phaseFilter}&quot;.
                     </p>
                     <button
                       type="button"
                       onClick={resetCommandFilters}
                       className="min-h-[40px] px-4 rounded-[4px] border border-[var(--bp-amber)] bg-[var(--bp-amber)] text-[var(--bp-amber-ink)] font-mono text-xs font-semibold cursor-pointer"
                     >
-                      Reset filters
+                      {messages.commandsSection.resetFilters}
                     </button>
                   </div>
                 ) : (
                   <div className="border-[1.5px] border-[var(--bp-line)] bg-[var(--bp-panel)] divide-y divide-[var(--bp-line-soft)]">
                     {filteredCommands.map((entry) => {
                       const copyId = `cmd-${entry.cmd}`;
+                      const descText = messages.commandsSection.commands[entry.cmd] ?? entry.desc;
                       return (
                         <div
                           key={entry.cmd}
@@ -1962,7 +2210,7 @@ export default function App() {
                               </span>
                             </div>
                             <p className="font-prose text-xs sm:text-sm text-[var(--bp-chalk-dim)] max-w-[75ch] m-0">
-                              {renderInlineCode(entry.desc)}
+                              {renderInlineCode(descText)}
                             </p>
                           </div>
                           <button
@@ -1970,7 +2218,7 @@ export default function App() {
                             onClick={() => copyText(copyId, entry.cmd)}
                             className="self-start sm:self-center shrink-0 min-h-[36px] px-3 rounded-[4px] border border-[var(--bp-line-mid)] bg-[var(--bp-deep)] font-mono text-xs text-[var(--bp-chalk)] hover:border-[var(--bp-amber)] hover:text-[var(--bp-amber)] cursor-pointer bp-ease"
                           >
-                            {copiedKey === copyId ? 'Copied' : 'Copy'}
+                            {copiedKey === copyId ? messages.hero.copied : messages.hero.copy}
                           </button>
                         </div>
                       );
@@ -1983,7 +2231,7 @@ export default function App() {
                   <div className="px-4 py-3 border-b-[1.5px] border-[var(--bp-line)] bg-[var(--bp-header)] flex flex-wrap items-center justify-between gap-3">
                     <div>
                       <h3 className="font-mono text-sm font-semibold text-[var(--bp-chalk)] m-0">
-                        MCP STDIO SERVER // 32 EXPOSED TOOLS
+                        {messages.commandsSection.mcpHeading}
                       </h3>
                     </div>
                     <div className="flex items-center gap-2">
@@ -1995,14 +2243,14 @@ export default function App() {
                         onClick={() => copyText('mcp-cmd', 'zig-anything mcp')}
                         className="min-h-[36px] px-3 rounded-[4px] border border-[var(--bp-line-mid)] bg-[var(--bp-deep)] font-mono text-xs text-[var(--bp-chalk)] hover:border-[var(--bp-amber)] hover:text-[var(--bp-amber)] cursor-pointer bp-ease"
                       >
-                        {copiedKey === 'mcp-cmd' ? 'Copied' : 'Copy'}
+                        {copiedKey === 'mcp-cmd' ? messages.hero.copied : messages.hero.copy}
                       </button>
                     </div>
                   </div>
 
                   {filteredMcpTools.length === 0 ? (
                     <div className="p-5 font-mono text-xs text-[var(--bp-muted)]">
-                      No MCP tool names match &quot;{query.trim()}&quot;.
+                      {messages.commandsSection.emptyMcpPrefix} &quot;{query.trim()}&quot;.
                     </div>
                   ) : (
                     <div className="p-4 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2">
@@ -2022,12 +2270,12 @@ export default function App() {
 
             {/* Footer Title Block */}
             <footer className="border-t-[1.5px] border-[var(--bp-line)] bg-[var(--bp-header)]">
-              <div className="p-4 sm:p-6 grid grid-cols-1 md:grid-cols-[1.2fr_0.8fr] gap-5 items-center">
+              <div className="p-4 sm:p-6 grid grid-cols-1 md:grid-cols-[1.15fr_0.85fr] gap-5 items-center">
                 <div className="space-y-3">
                   <div className="flex items-center gap-3">
                     <BrandMarkSvg className="w-8 h-7 shrink-0" />
                     <span className="font-prose font-medium text-lg text-[var(--bp-chalk)]">zig-anything</span>
-                    <span className="font-mono text-xs text-[var(--bp-muted)]">Pure Zig 0.16.0 · Zero Cargo</span>
+                    <span className="font-mono text-xs text-[var(--bp-muted)]">{messages.footer.tagline}</span>
                   </div>
                   <div className="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-xs">
                     <a
@@ -2036,7 +2284,7 @@ export default function App() {
                       rel="noreferrer"
                       className="text-[var(--bp-chalk-dim)] hover:text-[var(--bp-amber)] underline underline-offset-4"
                     >
-                      Agent Skill Guide
+                      {messages.hero.skillGuide}
                     </a>
                     <a
                       href="https://github.com/ctdoteam1110/Zig-anything/blob/main/skills/zig-install/SKILL.md"
@@ -2044,7 +2292,7 @@ export default function App() {
                       rel="noreferrer"
                       className="text-[var(--bp-chalk-dim)] hover:text-[var(--bp-amber)] underline underline-offset-4"
                     >
-                      Zig Install Skill
+                      {messages.footer.zigInstallSkill}
                     </a>
                     <a
                       href="https://github.com/ctdoteam1110/Zig-anything/releases/tag/v0.1.0"
@@ -2060,24 +2308,63 @@ export default function App() {
                       rel="noreferrer"
                       className="text-[var(--bp-chalk-dim)] hover:text-[var(--bp-amber)] underline underline-offset-4"
                     >
-                      GitHub Repository
+                      {messages.footer.githubRepo}
                     </a>
                   </div>
                 </div>
 
                 <div className="border-[1.5px] border-[var(--bp-line)] bg-[var(--bp-panel)] font-mono text-xs tabular-nums">
                   <div className="grid grid-cols-2 border-b border-[var(--bp-line-mid)]">
-                    <span className="px-3 py-2 border-r border-[var(--bp-line-mid)] text-[var(--bp-muted)]">DRAWING ID</span>
+                    <span className="px-3 py-2 border-r border-[var(--bp-line-mid)] text-[var(--bp-muted)]">
+                      {messages.footer.drawingIdLabel}
+                    </span>
                     <span className="px-3 py-2 text-[var(--bp-chalk)] font-semibold">ZA-0.16.0</span>
                   </div>
                   <div className="grid grid-cols-2 border-b border-[var(--bp-line-mid)]">
-                    <span className="px-3 py-2 border-r border-[var(--bp-line-mid)] text-[var(--bp-muted)]">VERIFICATION</span>
-                    <span className="px-3 py-2 text-[var(--bp-cyan)]">14/14 GATE · 38/38 SELFTEST</span>
+                    <span className="px-3 py-2 border-r border-[var(--bp-line-mid)] text-[var(--bp-muted)]">
+                      {messages.footer.verificationLabel}
+                    </span>
+                    <span className="px-3 py-2 text-[var(--bp-cyan)]">{messages.footer.verificationValue}</span>
+                  </div>
+                  <div className="grid grid-cols-2 border-b border-[var(--bp-line-mid)]">
+                    <span className="px-3 py-2 border-r border-[var(--bp-line-mid)] text-[var(--bp-muted)] flex items-center">
+                      {messages.footer.localeLabel}
+                    </span>
+                    <div
+                      role="group"
+                      aria-label={messages.languageSwitcherLabel}
+                      className="px-2 py-1.5 flex flex-wrap gap-1.5"
+                    >
+                      {LOCALES.map((item) => {
+                        const active = item.code === locale;
+                        return (
+                          <button
+                            key={`ft-${item.code}`}
+                            type="button"
+                            aria-pressed={active}
+                            aria-label={item.nativeName}
+                            onClick={() => void switchLocale(item.code)}
+                            className={`px-1.5 py-0.5 border font-mono text-[11px] cursor-pointer transition-colors ${
+                              active
+                                ? 'bg-[var(--bp-amber)] text-[var(--bp-amber-ink)] border-[var(--bp-amber)] font-semibold'
+                                : 'bg-[var(--bp-deep)] text-[var(--bp-chalk-dim)] border-[var(--bp-line-soft)] hover:text-[var(--bp-amber)]'
+                            }`}
+                          >
+                            {item.shortLabel}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                   <div className="grid grid-cols-2">
-                    <span className="px-3 py-2 border-r border-[var(--bp-line-mid)] text-[var(--bp-muted)]">NAVIGATION</span>
-                    <a href="#top" className="px-3 py-2 text-[var(--bp-amber)] hover:text-[var(--bp-amber-hover)] no-underline">
-                      Back to sheet top ^
+                    <span className="px-3 py-2 border-r border-[var(--bp-line-mid)] text-[var(--bp-muted)]">
+                      {messages.footer.navigationLabel}
+                    </span>
+                    <a
+                      href="#top"
+                      className="px-3 py-2 text-[var(--bp-amber)] hover:text-[var(--bp-amber-hover)] no-underline"
+                    >
+                      {messages.footer.backToTop} ^
                     </a>
                   </div>
                 </div>
