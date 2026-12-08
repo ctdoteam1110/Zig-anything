@@ -14,7 +14,7 @@ import {
   type LocaleSeoMeta,
 } from './src/i18n/meta';
 
-const LASTMOD_DATE = '2026-12-07';
+const LASTMOD_DATE = '2026-12-08';
 
 function escapeHtml(raw: string): string {
   return raw
@@ -264,6 +264,7 @@ function buildSitemapXml(): string {
 
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
+    '<?xml-stylesheet type="text/xsl" href="sitemap.xsl"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"',
     '        xmlns:xhtml="http://www.w3.org/1999/xhtml"',
     '        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',
