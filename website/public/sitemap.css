@@ -1,0 +1,171 @@
+@namespace url("http://www.sitemaps.org/schemas/sitemap/0.9");
+@namespace xhtml url("http://www.w3.org/1999/xhtml");
+@namespace image url("http://www.google.com/schemas/sitemap-image/1.1");
+
+* {
+  box-sizing: border-box;
+}
+
+urlset {
+  display: block;
+  min-height: 100vh;
+  margin: 0;
+  padding: 28px max(18px, calc((100vw - 1080px) / 2)) 48px;
+  background-color: #09283b;
+  background-image: url("assets/plates/blueprint-grid-texture.png");
+  background-repeat: repeat;
+  background-size: 780px 148px;
+  color: #e8eff5;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+urlset::before {
+  content: "DWG ZA-0.16.0 // ZIG-ANYTHING XML SITEMAP\A\AValid Sitemaps 0.9 + XHTML Hreflang + Image Sitemap XML for Googlebot, Bingbot & AI crawlers.\AInteractive Diazo Blueprint UI (clickable links & 1200x630 OG previews): https://ctdoteam1110.github.io/Zig-anything/sitemap/";
+  display: block;
+  white-space: pre-line;
+  background: #07273b;
+  border: 1.5px solid rgba(232, 239, 245, 0.78);
+  box-shadow: inset 0 4px 0 #071e38, inset 0 5.5px 0 rgba(207, 224, 238, 0.45);
+  padding: 22px 24px 18px;
+  margin-bottom: 20px;
+  font-family: ui-monospace, SFMono-Regular, "Cascadia Mono", Menlo, Monaco, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.65;
+  color: #cfe0ee;
+}
+
+urlset::after {
+  content: "STANDARDS: Sitemaps XML 0.9 · XHTML Hreflang · Google Image Sitemap 1.1   |   HOME: https://ctdoteam1110.github.io/Zig-anything/   |   UI: /sitemap/";
+  display: block;
+  margin-top: 20px;
+  padding: 14px 20px;
+  background: #07273b;
+  border: 1.5px solid rgba(232, 239, 245, 0.78);
+  font-family: ui-monospace, SFMono-Regular, "Cascadia Mono", Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  color: #9eb9d0;
+}
+
+url {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin-bottom: 14px;
+  padding: 18px 22px;
+  background: #072238;
+  border: 1.5px solid rgba(232, 239, 245, 0.78);
+}
+
+image|image {
+  display: contents;
+}
+
+image|title {
+  order: 1;
+  flex: 1 0 100%;
+  display: block;
+  font-size: 17px;
+  font-weight: 700;
+  color: #e8eff5;
+  line-height: 1.3;
+}
+
+loc {
+  order: 2;
+  flex: 1 0 100%;
+  display: block;
+  font-family: ui-monospace, SFMono-Regular, "Cascadia Mono", Menlo, Monaco, Consolas, monospace;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #7dd3fc;
+  word-break: break-all;
+}
+
+image|caption {
+  order: 3;
+  flex: 1 0 100%;
+  display: block;
+  font-size: 13.5px;
+  color: #cfe0ee;
+  padding-bottom: 4px;
+}
+
+xhtml|link {
+  order: 4;
+  display: inline-block;
+  font-family: ui-monospace, SFMono-Regular, "Cascadia Mono", Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  padding: 2px 8px;
+  background: #061a2d;
+  border: 1px solid rgba(207, 224, 238, 0.34);
+  color: #cfe0ee;
+}
+
+xhtml|link::before {
+  content: attr(hreflang);
+}
+
+image|loc {
+  order: 5;
+  flex: 1 0 100%;
+  display: block;
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(207, 224, 238, 0.24);
+  font-family: ui-monospace, SFMono-Regular, "Cascadia Mono", Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  color: #9eb9d0;
+  word-break: break-all;
+}
+
+image|loc::before {
+  content: "OG IMAGE: ";
+  color: #4ade80;
+  font-weight: 700;
+}
+
+priority,
+changefreq,
+lastmod {
+  order: 6;
+  display: inline-block;
+  margin-top: 4px;
+  padding: 3px 9px;
+  background: #061a2d;
+  border: 1px solid rgba(207, 224, 238, 0.34);
+  font-family: ui-monospace, SFMono-Regular, "Cascadia Mono", Menlo, Monaco, Consolas, monospace;
+  font-size: 11.5px;
+  color: #e8eff5;
+}
+
+priority::before {
+  content: "PRIORITY: ";
+  color: #e9a82a;
+  font-weight: 700;
+}
+
+changefreq::before {
+  content: "FREQ: ";
+  color: #9eb9d0;
+}
+
+lastmod::before {
+  content: "UPDATED: ";
+  color: #9eb9d0;
+}
+
+@media (max-width: 760px) {
+  urlset {
+    padding: 16px 12px 28px;
+  }
+  urlset::before {
+    padding: 16px;
+    font-size: 12px;
+  }
+  url {
+    padding: 14px 16px;
+  }
+}

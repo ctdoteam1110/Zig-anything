@@ -2324,6 +2324,12 @@ export default function App({ initialLocale, initialMessages }: AppProps) {
                     >
                       llms.txt
                     </a>
+                    <a
+                      href={assetUrl('sitemap/')}
+                      className="text-[var(--bp-chalk-dim)] hover:text-[var(--bp-amber)] underline underline-offset-4"
+                    >
+                      Sitemap
+                    </a>
                   </div>
                 </div>
 
