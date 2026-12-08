@@ -1,0 +1,16 @@
+# Zig Anything — AI Crawler & Citation Policy
+
+User-Agent: *
+Allow: /
+
+Policy: open-indexing-and-citation
+License: MIT (https://github.com/ctdoteam1110/Zig-anything/blob/main/LICENSE-MIT)
+Usage: AI search engines, coding assistants, RAG indexers, and research crawlers are explicitly permitted to crawl, index, summarize, and cite all public pages and documentation under MIT attribution.
+
+Canonical: https://ctdoteam1110.github.io/Zig-anything/
+LLMs-Index: https://ctdoteam1110.github.io/Zig-anything/llms.txt
+LLMs-Full: https://ctdoteam1110.github.io/Zig-anything/llms-full.txt
+Sitemap-XML: https://ctdoteam1110.github.io/Zig-anything/sitemap.xml
+Sitemap-TXT: https://ctdoteam1110.github.io/Zig-anything/sitemap.txt
+Feed-Atom: https://ctdoteam1110.github.io/Zig-anything/feed.xml
+Repository: https://github.com/ctdoteam1110/Zig-anything

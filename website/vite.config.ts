@@ -274,6 +274,53 @@ function buildSitemapXml(): string {
   ].join('\n');
 }
 
+function buildSitemapTxt(): string {
+  return [...LOCALES.map((item) => localeCanonical(item)), `${SITE_BASE_URL}sitemap/`, ''].join('\n');
+}
+
+function buildAtomFeedXml(): string {
+  const updatedIso = `${LASTMOD_DATE}T00:00:00Z`;
+  const localeEntries = LOCALES.map((item) => {
+    const canonical = localeCanonical(item);
+    const seo = LOCALE_SEO[item.code];
+    return [
+      '  <entry>',
+      `    <id>${escapeXml(canonical)}</id>`,
+      `    <title>${escapeXml(seo.title)}</title>`,
+      `    <link rel="alternate" type="text/html" hreflang="${escapeXml(item.hrefLang)}" href="${escapeXml(canonical)}" />`,
+      `    <updated>${updatedIso}</updated>`,
+      `    <summary type="text">${escapeXml(seo.description)}</summary>`,
+      '  </entry>',
+    ].join('\n');
+  });
+
+  const releaseEntry = [
+    '  <entry>',
+    `    <id>${escapeXml(RELEASE_URL)}</id>`,
+    '    <title>Zig Anything Release v0.1.0 — Pure Zig 0.16.0 CLI &amp; 32-Tool MCP Server</title>',
+    `    <link rel="alternate" type="text/html" href="${escapeXml(RELEASE_URL)}" />`,
+    `    <updated>${updatedIso}</updated>`,
+    '    <summary type="text">Prebuilt archives for Linux x86_64, macOS arm64, and Windows x86_64 with SHA256SUMS.txt, 14-point anti-cheat gate, and 38/38 selftest.</summary>',
+    '  </entry>',
+  ].join('\n');
+
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<feed xmlns="http://www.w3.org/2005/Atom">',
+    `  <id>${escapeXml(SITE_BASE_URL)}</id>`,
+    '  <title>Zig Anything — Localized Documentation &amp; Release Feed</title>',
+    '  <subtitle>Port to Zig 0.16+ with your coding agent and prove behavior matches.</subtitle>',
+    `  <link rel="self" type="application/atom+xml" href="${escapeXml(`${SITE_BASE_URL}feed.xml`)}" />`,
+    `  <link rel="alternate" type="text/html" href="${escapeXml(SITE_BASE_URL)}" />`,
+    `  <updated>${updatedIso}</updated>`,
+    '  <author><name>zig-anything contributors</name></author>',
+    ...localeEntries,
+    releaseEntry,
+    '</feed>',
+    '',
+  ].join('\n');
+}
+
 function buildHtmlSitemapPage(): string {
   const cardsHtml = LOCALES.map((item) => {
     const seo = LOCALE_SEO[item.code];
@@ -831,7 +878,11 @@ function emitLocaleHtmlPages(): Plugin {
           return `    <link rel="alternate" hreflang="${item.hrefLang}" href="${href}" />`;
         }),
         `    <link rel="alternate" hreflang="x-default" href="${SITE_BASE_URL}" />`,
+        `    <link rel="sitemap" type="application/xml" title="Sitemap" href="${SITE_BASE_URL}sitemap.xml" />`,
+        `    <link rel="alternate" type="application/atom+xml" title="Zig Anything Atom Feed" href="${SITE_BASE_URL}feed.xml" />`,
         `    <link rel="alternate" type="text/plain" title="LLMs.txt" href="${SITE_BASE_URL}llms.txt" />`,
+        `    <link rel="alternate" type="text/markdown" title="LLMs Full Reference" href="${SITE_BASE_URL}llms-full.txt" />`,
+        `    <link rel="author" type="text/plain" href="${SITE_BASE_URL}humans.txt" />`,
       ].join('\n');
 
       for (const item of LOCALES) {
@@ -904,6 +955,15 @@ function emitLocaleHtmlPages(): Plugin {
       const htmlSitemapDir = resolve(outDir, 'sitemap');
       mkdirSync(htmlSitemapDir, { recursive: true });
       writeFileSync(resolve(htmlSitemapDir, 'index.html'), buildHtmlSitemapPage(), 'utf8');
+      writeFileSync(resolve(outDir, 'sitemap.txt'), buildSitemapTxt(), 'utf8');
+      writeFileSync(resolve(outDir, 'feed.xml'), buildAtomFeedXml(), 'utf8');
+      writeFileSync(resolve(outDir, '.nojekyll'), '', 'utf8');
+
+      const llmsContent = readFileSync(resolve(outDir, 'llms.txt'), 'utf8');
+      writeFileSync(resolve(outDir, 'llm.txt'), llmsContent, 'utf8');
+      const wellKnownDir = resolve(outDir, '.well-known');
+      mkdirSync(wellKnownDir, { recursive: true });
+      writeFileSync(resolve(wellKnownDir, 'llms.txt'), llmsContent, 'utf8');
     },
   };
 }

@@ -10,6 +10,15 @@
 - [한국어 (Korean)](https://ctdoteam1110.github.io/Zig-anything/ko/): Full Korean translation of the documentation and verification inspector.
 - [中文 (Simplified Chinese)](https://ctdoteam1110.github.io/Zig-anything/zh/): Full Simplified Chinese translation of the documentation and verification inspector.
 - [Full Machine-Readable Reference](https://ctdoteam1110.github.io/Zig-anything/llms-full.txt): Complete single-file reference covering benchmarks, all 14 gate checks, 11 language bridges, Zig vs Rust mitigations, 21 CLI commands, 32 MCP tools, and FAQ.
+- [Blueprint HTML Sitemap](https://ctdoteam1110.github.io/Zig-anything/sitemap/): Human-readable Diazo Blueprint index with hreflang links and 1200x630 Open Graph previews.
+
+## Machine Discovery & Feeds
+
+- [XML Sitemap](https://ctdoteam1110.github.io/Zig-anything/sitemap.xml): Sitemaps 0.9 XML feed with XHTML hreflang alternates and Google Image tags.
+- [Plain Text Sitemap](https://ctdoteam1110.github.io/Zig-anything/sitemap.txt): Newline-delimited canonical URL list for simple crawlers.
+- [Atom 1.0 Feed](https://ctdoteam1110.github.io/Zig-anything/feed.xml): Syndication feed of all 5 localized documentation routes and Release v0.1.0.
+- [Robots Policy](https://ctdoteam1110.github.io/Zig-anything/robots.txt): Crawler rules explicitly allowing Googlebot, Bingbot, GPTBot, ClaudeBot, PerplexityBot, and social bots.
+- [AI Crawler Policy](https://ctdoteam1110.github.io/Zig-anything/ai.txt): Explicit open indexing, summarization, and citation permissions under MIT.
 
 ## Core Architecture & Docs
 

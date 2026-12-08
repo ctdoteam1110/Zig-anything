@@ -1,0 +1,15 @@
+/* TEAM */
+Project: Zig Anything (zig-anything)
+Repository: https://github.com/ctdoteam1110/Zig-anything
+Website: https://ctdoteam1110.github.io/Zig-anything/
+License: MIT
+
+/* ATTRIBUTION */
+Inspired by: rust-anything by Erkam Yaman (https://github.com/erkamyaman/rust-anything, MIT)
+
+/* TECHNOLOGY */
+Runtime: Pure Zig 0.16.0+ (Zero Cargo, Zero Telemetry)
+Website: Static Vite 6 + React 19 + TypeScript 5.7 + Tailwind CSS v4
+Design System: Diazo Engineering Blueprint
+Locales: en, vi, ja, ko, zh-CN
+Last Update: 2026-12-08

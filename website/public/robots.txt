@@ -1,6 +1,41 @@
+# Zig Anything — Robots & Crawler Discovery Policy
+# Website: https://ctdoteam1110.github.io/Zig-anything/
+# AI & LLM Machine Index:
+#   https://ctdoteam1110.github.io/Zig-anything/llms.txt
+#   https://ctdoteam1110.github.io/Zig-anything/llm.txt
+#   https://ctdoteam1110.github.io/Zig-anything/llms-full.txt
+#   https://ctdoteam1110.github.io/Zig-anything/ai.txt
+# Human HTML Sitemap: https://ctdoteam1110.github.io/Zig-anything/sitemap/
+
 User-agent: *
 Allow: /
 
+# Search Engines
+User-agent: Googlebot
+Allow: /
+
+User-agent: Googlebot-Image
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
+User-agent: DuckDuckBot
+Allow: /
+
+User-agent: YandexBot
+Allow: /
+
+User-agent: Baiduspider
+Allow: /
+
+User-agent: Slurp
+Allow: /
+
+# AI Search, Assistants & Research Crawlers
 User-agent: GPTBot
 Allow: /
 
@@ -13,22 +48,82 @@ Allow: /
 User-agent: ClaudeBot
 Allow: /
 
+User-agent: Claude-User
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
 User-agent: Claude-Web
+Allow: /
+
+User-agent: anthropic-ai
 Allow: /
 
 User-agent: PerplexityBot
 Allow: /
 
+User-agent: Perplexity-User
+Allow: /
+
 User-agent: Google-Extended
+Allow: /
+
+User-agent: GoogleOther
 Allow: /
 
 User-agent: Applebot-Extended
 Allow: /
 
+User-agent: Meta-ExternalAgent
+Allow: /
+
+User-agent: Meta-ExternalFetcher
+Allow: /
+
+User-agent: FacebookBot
+Allow: /
+
+User-agent: MistralAI-User
+Allow: /
+
+User-agent: cohere-ai
+Allow: /
+
+User-agent: Amazonbot
+Allow: /
+
+User-agent: Bytespider
+Allow: /
+
+User-agent: CCBot
+Allow: /
+
+User-agent: YouBot
+Allow: /
+
 User-agent: DuckAssistBot
 Allow: /
 
-User-agent: Bingbot
+# Social & Link Preview Crawlers
+User-agent: TelegramBot
+Allow: /
+
+User-agent: Twitterbot
+Allow: /
+
+User-agent: Discordbot
+Allow: /
+
+User-agent: Slackbot
+Allow: /
+
+User-agent: LinkedInBot
+Allow: /
+
+User-agent: WhatsApp
 Allow: /
 
 Sitemap: https://ctdoteam1110.github.io/Zig-anything/sitemap.xml
+Sitemap: https://ctdoteam1110.github.io/Zig-anything/sitemap.txt
+Sitemap: https://ctdoteam1110.github.io/Zig-anything/feed.xml
